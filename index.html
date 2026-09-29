@@ -40,11 +40,18 @@
       </div>
     </section>
 
+    <section id="about" class="shell section-block about-section companion-section">
+      <div class="about-grid">
+        <div><p class="eyebrow">Companion website</p><h2>Laurent phenomenon algebra.</h2></div>
+        <div><p>Companion website for our Laurent phenomenon algebra paper by the five authors, <span class="arxiv-placeholder">[arXiv:2610.xxxx]</span>. Send comments to <a href="mailto:y.zhang59@herts.ac.uk">y.zhang59@herts.ac.uk</a>.</p><p class="muted">The page is generated from the ancillary definitions in <code>LP_algebra.m</code>. It keeps the graph combinatorics explicit and makes no \(E\to V\) kinematic substitution.</p></div>
+      </div>
+    </section>
+
     <section id="formula" class="shell section-block">
       <div class="section-heading">
         <p class="eyebrow">01 / General mutation</p>
         <h2>The path-sum exchange identity</h2>
-        <p>For a mutation at the tube (T_i), with parent (j=i^+) and (R=T_j\setminus\{i,j\}), the graph LP relation is written in terms of connected-component factors and admissible paths.</p>
+        <p>For a mutation at the tube \(T_i\), with parent \(j=i^+\) and \(R=T_j\setminus\{i,j\}\), the graph LP relation is written in terms of connected-component factors and admissible paths.</p>
       </div>
       <div class="formula-card">
         <div class="formula-main">\[
@@ -53,8 +60,8 @@
           {E_{R\ominus i}E_{R\ominus j}}.
         \]</div>
         <div class="formula-notes">
-          <div><span class="formula-label">Path sum</span><code>P_R^{i,j}=\sum_{\gamma:i\to_R j}E_{R\setminus V(\gamma)}</code></div>
-          <div><span class="formula-label">Components</span><code>R\oplus i</code> is the component containing (i); <code>R\ominus i</code> contains the remaining components.</div>
+          <div><span class="formula-label">Path sum</span><div class="inline-math">\(P_R^{i,j}=\sum_{\gamma:i\to_R j}E_{R\setminus V(\gamma)}\)</div></div>
+          <div><span class="formula-label">Components</span><span class="inline-math">\(R\oplus i\)</span> is the component containing \(i\); <span class="inline-math">\(R\ominus i\)</span> contains the remaining components.</div>
           <div><span class="formula-label">Tree case</span>There is one admissible path, so the identity reduces to the three-term tree exchange used below.</div>
         </div>
       </div>
@@ -69,12 +76,6 @@
       <div id="example-panel" class="example-panel"></div>
     </section>
 
-    <section id="about" class="shell section-block about-section">
-      <div class="about-grid">
-        <div><p class="eyebrow">03 / Reproducibility</p><h2>Small data, explicit rules.</h2></div>
-        <div><p>The page is generated from the ancillary definitions in <code>LP_algebra.m</code>. The static data includes every selected-face cluster for the three examples, its mutation 1-skeleton, and the corresponding mutation metadata. No (E\to V) kinematic substitution is made here.</p><p class="muted">The five-dimensional star is displayed through its mutation 1-skeleton; the f-vector and cluster table retain the full combinatorial data.</p></div>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer"><div class="shell"><span>Graph LP explorer</span><span>Ancillary data for the LP-algebra construction</span></div></footer>

@@ -56,8 +56,7 @@
             <div class="metric"><strong>${example.clusterCount}</strong><small>vertices / clusters</small></div>
             <div class="metric"><strong>${example.mutationRules.length}</strong><small>directed mutation rows</small></div>
           </div>
-          <span class="label-title">f-vector (f_0,\ldots,f_{d-1})</span>
-          <div class="fvector">${example.fVector.map((value, i) => `<span><b>f<sub>${i}</sub></b> = ${value}</span>`).join("")}</div>
+          <div class="fvector-line">\\(f\text{-vector}:\quad f=(${example.fVector.join(",")})\\)</div>
         </div>
         <div class="info-card">
           <h4>Frozen variables and seed</h4>
@@ -153,7 +152,7 @@
   }
 
   function rulesMarkup(example) {
-    return `<div class="rules-card"><div class="rules-head"><div><h4>Double-extension mutations</h4><p>Each row replaces one tube (A) by its unique partner (B); the path and (R)-data expose the general graph identity.</p></div><input class="search-input" type="search" placeholder="Filter by cluster or tube" aria-label="Filter mutation rules"></div><div class="rules-table-wrap"><table><thead><tr><th>cluster</th><th>replacement</th><th>parent path</th><th>path-sum data</th></tr></thead><tbody class="rules-body"></tbody></table><div class="table-foot"><span class="rules-count"></span><button type="button" class="show-more" hidden>Show more</button></div></div></div>`;
+    return `<div class="rules-card"><div class="rules-head"><div><h4>Double-extension mutations</h4><p>Each row replaces one tube A by its unique partner B; the path and R-data expose the general graph identity.</p></div><input class="search-input" type="search" placeholder="Filter by cluster or tube" aria-label="Filter mutation rules"></div><div class="rules-table-wrap"><table><thead><tr><th>cluster</th><th>replacement</th><th>parent path</th><th>path-sum data</th></tr></thead><tbody class="rules-body"></tbody></table><div class="table-foot"><span class="rules-count"></span><button type="button" class="show-more" hidden>Show more</button></div></div></div>`;
   }
 
   function bindDisclosures(example) {

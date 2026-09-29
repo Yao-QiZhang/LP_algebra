@@ -104,6 +104,8 @@ h2 { margin-bottom: 13px; font-size: clamp(31px, 4vw, 50px); line-height: 1.05; 
 .fvector { display: flex; flex-wrap: wrap; gap: 7px; }
 .fvector span { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfa; font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; }
 .fvector b { color: var(--green-dark); font-weight: 600; }
+.fvector-line { margin-top: 17px; padding-top: 15px; border-top: 1px solid var(--line); color: var(--green-dark); font-family: Georgia, "Times New Roman", serif; font-size: 21px; }
+.inline-math { color: var(--green-dark); font-family: Georgia, "Times New Roman", serif; font-size: 15px; }
 .frozen-list, .initial-cluster { color: var(--muted); font-size: 12px; line-height: 1.75; overflow-wrap: anywhere; }
 .initial-cluster { margin-bottom: 14px; padding: 12px; border-radius: 10px; color: var(--ink); background: #f5f7f4; font-family: "SFMono-Regular", Consolas, monospace; }
 .label-title { display: block; margin: 15px 0 6px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
