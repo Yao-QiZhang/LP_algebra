@@ -56,7 +56,7 @@
             <div class="metric"><strong>${example.clusterCount}</strong><small>vertices / clusters</small></div>
             <div class="metric"><strong>${example.mutationRules.length}</strong><small>directed mutation rows</small></div>
           </div>
-          <div class="fvector-line">\\(f\text{-vector}:\quad f=(${example.fVector.join(",")})\\)</div>
+          <div class="fvector-line">\\(f\\)-vector: \\(f=(${example.fVector.join(",")})\\)</div>
         </div>
         <div class="info-card">
           <h4>Frozen variables and seed</h4>
@@ -145,10 +145,31 @@
 
   function polytopeMarkup(example) {
     const poly = example.polytope;
-    const points = Object.fromEntries(poly.points.map((point) => [point.id, point]));
-    const lines = poly.edges.map(([a, b]) => `<line class="poly-edge" x1="${points[a].x}" y1="${points[a].y}" x2="${points[b].x}" y2="${points[b].y}"/>`).join("");
-    const nodes = poly.points.map((point) => `<circle class="poly-node" cx="${point.x}" cy="${point.y}" r="${poly.points.length > 50 ? 2.25 : 5}" data-cluster="${point.id}"><title>cluster ${point.id}</title></circle>`).join("");
-    return `<div class="polytope-card"><div class="polytope-meta"><span>${esc(poly.caption)}</span><span>${example.clusterCount} vertices · ${example.fVector[example.fVector.length - 1]} facets</span></div><div class="polytope-wrap"><svg class="polytope-svg" viewBox="0 0 ${poly.width} ${poly.height}" role="img" aria-label="graph associahedral mutation skeleton">${lines}${nodes}</svg></div><p class="muted" style="margin:12px 0 0;font-size:12px">The 5D star face is shown by its mutation 1-skeleton; the complete combinatorial information is retained in the f-vector and cluster labels below.</p></div>`;
+    let svg;
+    if (poly.points3d) {
+      svg = demoPolytopeSvg(poly);
+    } else {
+      const points = Object.fromEntries(poly.points.map((point) => [point.id, point]));
+      const lines = poly.edges.map(([a, b]) => `<line class="poly-edge" x1="${points[a].x}" y1="${points[a].y}" x2="${points[b].x}" y2="${points[b].y}"/>`).join("");
+      const nodes = poly.points.map((point) => `<circle class="poly-node" cx="${point.x}" cy="${point.y}" r="${poly.points.length > 50 ? 2.25 : 5}" data-cluster="${point.id}"><title>cluster ${point.id}</title></circle>`).join("");
+      svg = `<svg class="polytope-svg" viewBox="0 0 ${poly.width} ${poly.height}" role="img" aria-label="graph associahedral mutation skeleton">${lines}${nodes}</svg>`;
+    }
+    const note = example.id === "star-4" ? "The 5D star face is shown by its mutation 1-skeleton; the complete combinatorial information is retained in the f-vector and cluster labels below." : "The three-dimensional chain rendering uses the saved Graphics3D output from anc/demo.nb.";
+    return `<div class="polytope-card"><div class="polytope-meta"><span>${esc(poly.caption)}</span><span>${example.clusterCount} vertices · ${example.fVector[example.fVector.length - 1]} facets</span></div><div class="polytope-wrap">${svg}</div><p class="muted" style="margin:12px 0 0;font-size:12px">${note}</p></div>`;
+  }
+
+  function demoPolytopeSvg(poly) {
+    const coords = poly.points3d;
+    const projected = coords.map(([x, y, z], index) => ({
+      id: index + 1,
+      x: 185 + (x - y) * 104,
+      y: 176 + (x + y) * 34 - z * 78,
+      depth: x + y + z,
+    }));
+    const points = Object.fromEntries(projected.map((point) => [point.id, point]));
+    const lines = poly.edges.slice().sort((a, b) => ((points[a[0]].depth + points[a[1]].depth) - (points[b[0]].depth + points[b[1]].depth))).map(([a, b]) => `<line class="poly-edge demo-edge" x1="${points[a].x.toFixed(2)}" y1="${points[a].y.toFixed(2)}" x2="${points[b].x.toFixed(2)}" y2="${points[b].y.toFixed(2)}"/>`).join("");
+    const nodes = projected.slice().sort((a, b) => a.depth - b.depth).map((point) => `<circle class="poly-node demo-node" cx="${point.x.toFixed(2)}" cy="${point.y.toFixed(2)}" r="4.1" data-cluster="${point.id}"><title>cluster ${point.id}</title></circle>`).join("");
+    return `<svg class="polytope-svg" viewBox="0 0 370 340" role="img" aria-label="three-dimensional graph associahedron from the ancillary notebook">${lines}${nodes}</svg>`;
   }
 
   function rulesMarkup(example) {
