@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graph LP explorer</title>
+  <meta name="description" content="An interactive ancillary file for graph LP algebras on double extended graphs.">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="#top"><span class="brand-mark">LP</span><span>Graph LP explorer</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#formula">Formula</a>
+        <a href="#examples">Examples</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero shell">
+      <div class="hero-copy">
+        <p class="eyebrow">Ancillary web companion</p>
+        <h1>From tube alphabets<br><em>to graph LP algebras.</em></h1>
+        <p class="lede">Explore the kinematic combinatorics behind the Laurent phenomenon algebra construction: a graph, its two extensions, the selected graph-associahedral face, and the mutations that connect its clusters.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#examples">Explore examples <span>↘</span></a>
+          <a class="button quiet" href="#formula">Read the rule <span>↓</span></a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="hero-node hero-node-a">E<sub>A</sub></div>
+        <div class="hero-node hero-node-b">E<sub>B</sub></div>
+        <div class="hero-node hero-node-c">P<sup>i,j</sup><sub>R</sub></div>
+        <div class="hero-line line-a"></div><div class="hero-line line-b"></div><div class="hero-line line-c"></div>
+      </div>
+    </section>
+
+    <section id="formula" class="shell section-block">
+      <div class="section-heading">
+        <p class="eyebrow">01 / General mutation</p>
+        <h2>The path-sum exchange identity</h2>
+        <p>For a mutation at the tube (T_i), with parent (j=i^+) and (R=T_j\setminus\{i,j\}), the graph LP relation is written in terms of connected-component factors and admissible paths.</p>
+      </div>
+      <div class="formula-card">
+        <div class="formula-main">\[
+          E_{R\oplus i}E_{R\oplus j}
+          =\frac{E_{R\cup\{i,j\}}E_R+P_R^{i,j}P_R^{j,i}}
+          {E_{R\ominus i}E_{R\ominus j}}.
+        \]</div>
+        <div class="formula-notes">
+          <div><span class="formula-label">Path sum</span><code>P_R^{i,j}=\sum_{\gamma:i\to_R j}E_{R\setminus V(\gamma)}</code></div>
+          <div><span class="formula-label">Components</span><code>R\oplus i</code> is the component containing (i); <code>R\ominus i</code> contains the remaining components.</div>
+          <div><span class="formula-label">Tree case</span>There is one admissible path, so the identity reduces to the three-term tree exchange used below.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="examples" class="shell section-block examples-section">
+      <div class="section-heading split-heading">
+        <div><p class="eyebrow">02 / Concrete graphs</p><h2>Three selected faces</h2></div>
+        <p class="section-aside">Choose an example to inspect the physical graph (G), its extended graph (Gamma), and the double extension (widehat{\Gamma}). The old singletons and the full tube are frozen throughout.</p>
+      </div>
+      <div id="example-tabs" class="example-tabs" role="tablist" aria-label="Examples"></div>
+      <div id="example-panel" class="example-panel"></div>
+    </section>
+
+    <section id="about" class="shell section-block about-section">
+      <div class="about-grid">
+        <div><p class="eyebrow">03 / Reproducibility</p><h2>Small data, explicit rules.</h2></div>
+        <div><p>The page is generated from the ancillary definitions in <code>LP_algebra.m</code>. The static data includes every selected-face cluster for the three examples, its mutation 1-skeleton, and the corresponding mutation metadata. No (E\to V) kinematic substitution is made here.</p><p class="muted">The five-dimensional star is displayed through its mutation 1-skeleton; the f-vector and cluster table retain the full combinatorial data.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="shell"><span>Graph LP explorer</span><span>Ancillary data for the LP-algebra construction</span></div></footer>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
