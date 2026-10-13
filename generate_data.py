@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the static data used by the LP-algebra explainer.
 
-The definitions mirror LP algebra/anc/LP_algebra.m: connected tubes, u/b
+The definitions mirror archive/20261003_legacy_anc/anc/LP_algebra.m: connected tubes, u/b
 compatibility, ordinary lifts, the frozen old singletons plus the full tube,
 and the vertex-order mutation rule.  Keeping this as a small, dependency-free
 script makes the web page reproducible without a Wolfram runtime.
@@ -10,6 +10,7 @@ script makes the web page reproducible without a Wolfram runtime.
 from __future__ import annotations
 
 import json
+from collections import Counter
 from itertools import combinations
 from pathlib import Path
 
@@ -261,11 +262,67 @@ def shortest_path(start, target, edges):
 
 
 def path_sum_terms(R, i, j, vertices, edges):
-    path = shortest_path(i, j, edges)
-    # For the tree examples there is one simple path; retain the general
-    # notation in the UI and expose the internal vertices in the data.
-    remainder = tuple(v for v in R if v not in path)
-    return [{"path": tuple(path), "remainder": remainder}]
+    """All simple paths with internal vertices in R, including cyclic graphs."""
+    allowed = set(R) | {i, j}
+    adjacency = {v: [] for v in allowed}
+    for a, b in edges:
+        if a in allowed and b in allowed:
+            adjacency[a].append(b)
+            adjacency[b].append(a)
+    paths = []
+
+    def visit(path):
+        if path[-1] == j:
+            paths.append({"path": tuple(path), "remainder": key_set(set(R) - set(path))})
+            return
+        for v in adjacency[path[-1]]:
+            if v not in path:
+                visit(path + [v])
+
+    visit([i])
+    return paths
+
+
+def exchange_terms(m, vertices, edges):
+    """Expand the general path-sum identity and cancel component factors.
+
+    A term is (coefficient, ((connected tube, exponent), ...)); negative
+    exponents are retained if a denominator does not cancel.
+    """
+    R, i, j = set(m["R"]), m["i"], m["j"]
+    plus_i = component_containing(R | {i}, edges, i)
+    plus_j = component_containing(R | {j}, edges, j)
+    denominator = Counter(components((R | {i}) - set(plus_i), edges))
+    denominator.update(components((R | {j}) - set(plus_j), edges))
+    terms = [Counter(components(R | {i, j}, edges) + components(R, edges))]
+    forward = path_sum_terms(R, i, j, vertices, edges)
+    backward = path_sum_terms(R, j, i, vertices, edges)
+    for p in forward:
+        for q in backward:
+            terms.append(Counter(components(p["remainder"], edges) + components(q["remainder"], edges)))
+    combined = Counter()
+    for term in terms:
+        term.subtract(denominator)
+        combined[tuple(sorted((tube, power) for tube, power in term.items() if power))] += 1
+    return [(coefficient, factors) for factors, coefficient in combined.items()]
+
+
+def energy_tex(tube, label_map, order):
+    label = tube_label(tube, label_map, order)
+    return r"E_{\{" + label[1:-1] + r"\}}"
+
+
+def term_tex(coefficient, factors, label_map, order):
+    numerator, denominator = [], []
+    if coefficient != 1:
+        numerator.append(str(coefficient))
+    for tube, power in factors:
+        factor = energy_tex(tube, label_map, order)
+        if abs(power) != 1:
+            factor += "^{" + str(abs(power)) + "}"
+        (numerator if power > 0 else denominator).append(factor)
+    top = r"\,".join(numerator) or "1"
+    return r"\frac{" + top + "}{" + r"\,".join(denominator) + "}" if denominator else top
 
 
 def polytope_layout(clusters, mutation_edges, dimension):
@@ -349,6 +406,9 @@ def graph_payload(n, kind, title, description):
             plus_j = component_containing(list(R | {m["j"]}), hat_edges, m["j"])
             minus_i = tuple(sorted((R | {m["i"]}) - set(plus_i)))
             minus_j = tuple(sorted((R | {m["j"]}) - set(plus_j)))
+            terms = exchange_terms(m, hat_vertices, hat_edges)
+            lhs = energy_tex(m["A"], hat_label, hat_order) + r"\," + energy_tex(m["B"], hat_label, hat_order)
+            rhs = [term_tex(c, factors, hat_label, hat_order) for c, factors in terms]
             rules.append({
                 "cluster": ci, "target": ni,
                 "A": tube_label(m["A"], hat_label, hat_order),
@@ -361,7 +421,12 @@ def graph_payload(n, kind, title, description):
                 "RplusJ": tube_label(plus_j, hat_label, hat_order),
                 "RminusI": tube_label(minus_i, hat_label, hat_order),
                 "RminusJ": tube_label(minus_j, hat_label, hat_order),
-                "relation": "E_A E_B = E_{A∩B} E_{A∪B} + E_{A-ip} E_{B-jp}",
+                "rhs": [{"coefficient": c, "factors": [
+                    {"tube": tube_label(tube, hat_label, hat_order), "power": power}
+                    for tube, power in factors]} for c, factors in terms],
+                "relation": lhs + "=" + "+".join(rhs),
+                "displayRelation": r"\begin{aligned}&" + lhs + r"\\&\quad=" +
+                    r"\\&\qquad+".join(rhs) + r"\end{aligned}",
             })
     mutation_edges = sorted(mutation_edges)
     # Count the face f-vector from compatible subsets of mutable tubes.
@@ -411,11 +476,11 @@ def graph_payload(n, kind, title, description):
 
 def main():
     payload = {
-        "generatedFrom": "LP algebra/anc/LP_algebra.m",
+        "generatedFrom": "LP algebra/website/archive/20261003_legacy_anc/anc/LP_algebra.m",
         "generalFormula": r"E_{R\oplus i}E_{R\oplus j}=\frac{E_{R\cup\{i,j\}}E_R+P_R^{i,j}P_R^{j,i}}{E_{R\ominus i}E_{R\ominus j}}",
         "examples": [
             graph_payload(2, "chain", "Two-site chain", "The selected face is an interval: one mutable tube and two clusters."),
-            graph_payload(3, "chain", "Three-site chain", "The selected face is the three-dimensional A_3 associahedron with fourteen clusters."),
+            graph_payload(3, "chain", "Three-site chain", r"The selected face is the three-dimensional \(A_3\) associahedron with fourteen clusters."),
             graph_payload(4, "star", "Four-site star", "The selected face has dimension five. The 222 clusters are the lifted maximal b-tubings of the extended star."),
         ],
     }

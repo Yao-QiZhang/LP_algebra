@@ -6,7 +6,9 @@
   <title>Cosmology meets Laurent phenomenon algebra</title>
   <meta name="description" content="An interactive ancillary file for graph LP algebras on double extended graphs.">
   <link rel="stylesheet" href="styles.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -33,9 +35,9 @@
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="hero-node hero-node-a">E<sub>A</sub></div>
-        <div class="hero-node hero-node-b">E<sub>B</sub></div>
-        <div class="hero-node hero-node-c">P<sup>i,j</sup><sub>R</sub></div>
+        <div class="hero-node hero-node-a"><span>\(E_A\)</span></div>
+        <div class="hero-node hero-node-b"><span>\(E_B\)</span></div>
+        <div class="hero-node hero-node-c"><span>\(P_R^{i,j}\)</span></div>
         <div class="hero-line line-a"></div><div class="hero-line line-b"></div><div class="hero-line line-c"></div>
       </div>
     </section>
@@ -43,7 +45,7 @@
     <section id="about" class="shell section-block about-section companion-section">
       <div class="about-grid">
         <div><p class="eyebrow">Companion website</p><h2>Cosmology meets Laurent phenomenon algebra.</h2></div>
-        <div><p>Companion website for our Laurent phenomenon algebra paper by the five authors, <span class="arxiv-placeholder">[arXiv:2610.xxxx]</span>. Send comments to <a href="mailto:y.zhang59@herts.ac.uk">y.zhang59@herts.ac.uk</a>.</p></div>
+        <div><p>Companion website for our Laurent phenomenon algebra paper by Mattia Capuano, Livia Ferro, Tomasz Łukowski, Alessandro Palazio and Yao-Qi Zhang, <span class="arxiv-placeholder">[arXiv:2610.xxxx]</span>. Send comments to <a href="mailto:y.zhang59@herts.ac.uk">y.zhang59@herts.ac.uk</a>.</p></div>
       </div>
     </section>
 
@@ -60,8 +62,8 @@
           {E_{R\ominus i}E_{R\ominus j}}.
         \]</div>
         <div class="formula-notes">
-          <div><span class="formula-label">Path sum</span><div class="inline-math">\(P_R^{i,j}=\sum_{\gamma:i\to_R j}E_{R\setminus V(\gamma)}\)</div></div>
-          <div><span class="formula-label">Components</span><span class="inline-math">\(R\oplus i\)</span> is the component containing \(i\); <span class="inline-math">\(R\ominus i\)</span> contains the remaining components.</div>
+          <div><span class="formula-label">Path sum</span><div class="inline-math math-scroll">\(P_R^{i,j}=\sum_{\gamma:i\to_R j}E_{R\setminus V(\gamma)}\)</div>The sum runs over simple paths from \(i\) to \(j\) whose internal vertices lie in \(R\).</div>
+          <div><span class="formula-label">Components</span>In the subgraph on \(R\cup\{i\}\), \(R\oplus i\) is the component containing \(i\), and \(R\ominus i\) is the union of the remaining components. For disconnected \(S\), \(E_S=\prod_{C\in\pi_0(S)}E_C\), with \(E_{\varnothing}=1\).</div>
           <div><span class="formula-label">Tree case</span>There is one admissible path, so the identity reduces to the three-term tree exchange used below.</div>
         </div>
       </div>
@@ -70,7 +72,7 @@
     <section id="examples" class="shell section-block examples-section">
       <div class="section-heading split-heading">
         <div><p class="eyebrow">02 / Concrete graphs</p><h2>Three selected faces</h2></div>
-        <p class="section-aside">Choose an example to inspect the physical graph (G), its extended graph (Gamma), and the double extension (widehat{\Gamma}). The old singletons and the full tube are frozen throughout.</p>
+        <p class="section-aside">Choose an example to inspect the physical graph \(G\), its extended graph \(\Gamma\), and the double extension \(\widehat{\Gamma}\). The old singletons and the full tube are frozen throughout.</p>
       </div>
       <div id="example-tabs" class="example-tabs" role="tablist" aria-label="Examples"></div>
       <div id="example-panel" class="example-panel"></div>
@@ -79,7 +81,5 @@
   </main>
 
   <footer class="site-footer"><div class="shell"><span>Graph LP explorer</span><span>Ancillary data for the LP-algebra construction</span></div></footer>
-  <script src="data.js"></script>
-  <script src="app.js"></script>
 </body>
 </html>
