@@ -5,6 +5,16 @@ shows the general path-sum exchange identity, the physical/extended/double
 extended graphs, the selected graph-associahedral faces, their f-vectors, and
 the mutation data for the two-site chain, three-site chain, and four-site star.
 
+The title and notation follow *Laurent Phenomenon Algebras for Cosmology: Tree Graphs*
+in `../cossymbol_and_LP_algebra__Tree_overleaf_1109/main subdivision work on this.tex`.
+The physical graph is `G`, its extended graph is `\widetilde G`, and its double
+extended graph is `\widehat G`. General LP variables are `O_T`. Tubes on the
+double extended graph carry variables `\widehat O_{\widehat T}`. The vertex
+associated with a tube is written `\phi_\tau(T)`, and `\operatorname{Conn}(S)`
+denotes the set of connected components of `S`. The examples use compact
+subscripts such as `\widehat O_{1b_{12}2}` and show the common off-path factor squared.
+The general path-sum formula remains available for graphs with cycles.
+
 ## Local preview
 
 Open `index.html` in a browser, or serve this directory with any static HTTP
@@ -44,8 +54,9 @@ python3 check_data.py
 ```
 
 This checks every replacement and inverse mutation, the expected counts,
-and every displayed exchange using two exact integer principal-minor
-assignments. These are finite regression checks, not an all-graph proof.
+and every displayed exchange, including the equivalent tree remainder formula,
+using two exact integer principal-minor assignments. These are finite regression
+checks, not an all-graph proof.
 A four-cycle test also checks that the path sum retains both admissible
 paths and their cross term; it is not added to the website examples.
 
@@ -55,7 +66,7 @@ initialization and vertex-label fixes. The corrected manuscript ancillary
 is maintained separately and is not bundled with this website.
 These reference files are not runtime dependencies of the web page.
 The web page intentionally does not perform an
-`E`-to-`V` kinematic substitution.
+`O`-to-`H` kinematic substitution.
 
 ## Files
 

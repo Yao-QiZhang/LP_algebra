@@ -9,8 +9,19 @@
     .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
   const math = (tex, display = false) => display ? `\\[${esc(tex)}\\]` : `\\(${esc(tex)}\\)`;
+  const edgeIndex = (a, b) => a.length === 1 && b.length === 1 ? a + b : a + "," + b;
   const setTex = (label) => String(label).replace(/b_\{(\d+),(\d+)\}|[{}]/g, (token, a, b) =>
-    a ? `b_{${a},${b}}` : `\\${token}`);
+    a ? `b_{${edgeIndex(a, b)}}` : `\\${token}`);
+  const clusterTex = (index) => `\\chi_{\\tau_{${index}}}`;
+  const tubeVariableTex = (vertices, separator) =>
+    `\\widehat O_{${setTex(vertices).split(", ").join(separator)}}`;
+
+  function exchangeTex(relation, separator) {
+    // Format only the O subscripts. The generated data use comma-separated vertex lists.
+    return relation.replace(/\\widehat O_\{((?:b_\{\d+,\d+\}|[^{}])+)\}/g,
+      (_, vertices) => tubeVariableTex(vertices, separator));
+  }
+
   const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
   let typesetting = Promise.resolve();
 
@@ -52,6 +63,7 @@
 
   function renderExample(index) {
     const example = DATA.examples[index];
+    const indexSeparator = example.graphs.extended.nodes.some(node => node.label.length > 1) ? ", " : "";
     clearMath(panel);
     panel.setAttribute("role", "tabpanel");
     panel.setAttribute("aria-labelledby", `tab-${example.id}`);
@@ -62,12 +74,12 @@
       </div>
       <div class="graph-grid">
         ${graphCard(`Physical graph ${math("G")}`, example.graphs.physical)}
-        ${graphCard(`Extended graph ${math("\\Gamma")}`, example.graphs.extended)}
-        ${graphCard(`Double extended graph ${math("\\widehat{\\Gamma}")}`, example.graphs.double)}
+        ${graphCard(`Extended graph ${math("\\widetilde{G}")}`, example.graphs.extended)}
+        ${graphCard(`Double extended graph ${math("\\widehat{G}")}`, example.graphs.double)}
       </div>
       <div class="info-grid">
         <div class="info-card">
-          <h4>Selected graph-associahedral face</h4>
+          <h4>Selected face ${math("\\mathcal P_G")}</h4>
           <div class="metric-row">
             <div class="metric"><strong>${example.dimension}</strong><small>dimension</small></div>
             <div class="metric"><strong>${example.clusterCount}</strong><small>vertices / clusters</small></div>
@@ -76,10 +88,10 @@
           <div class="fvector-line">\\(f\\)-vector: \\(f=(${example.fVector.join(",")})\\)</div>
         </div>
         <div class="info-card">
-          <h4>Frozen variables and seed</h4>
+          <h4>Initial seed</h4>
           <div class="initial-cluster math-scroll">${math(setTex(example.initialCluster))}</div>
           <span class="label-title">Frozen tubes</span>
-          <details><summary class="muted">Show ${example.frozen.length} frozen labels</summary><div class="frozen-list">${example.frozen.map(tube => `<div class="math-scroll">${math(`E_{${setTex(tube)}}`)}</div>`).join("")}</div></details>
+          <details><summary class="muted">Show ${example.frozen.length} frozen labels</summary><div class="frozen-list">${example.frozen.map(tube => `<div class="math-scroll">${math(tubeVariableTex(tube.slice(1, -1), indexSeparator))}</div>`).join("")}</div></details>
         </div>
       </div>
       <div class="disclosure-row">
@@ -90,7 +102,7 @@
       <div id="rules-panel" class="hidden-panel">${rulesMarkup(example)}</div>
       <details class="cluster-table-section"><summary>Cluster labels · maximal u-tubings with frozen tubes omitted</summary><div class="cluster-table-content"></div></details>
     `;
-    bindDisclosures(example);
+    bindDisclosures(example, indexSeparator);
     const clusterDetails = panel.querySelector(".cluster-table-section");
     clusterDetails.addEventListener("toggle", () => {
       if (!clusterDetails.open || clusterDetails.dataset.initialized) return;
@@ -103,7 +115,7 @@
   }
 
   function graphCard(title, graph) {
-    return `<article class="graph-card"><div class="card-top"><h4>${title}</h4><span>${graph.nodes.length} vertices</span></div><div class="graph-svg">${graphSvg(graph)}</div><div class="legend"><span><i class="physical"></i>old site</span><span><i class="inserted"></i>edge vertex</span><span><i class="auxiliary"></i>auxiliary</span></div></article>`;
+    return `<article class="graph-card"><div class="card-top"><h4>${title}</h4><span>${graph.nodes.length} vertices</span></div><div class="graph-svg">${graphSvg(graph)}</div><div class="legend"><span><i class="physical"></i>X vertex</span><span><i class="inserted">×</i>Y vertex</span><span><i class="auxiliary"></i>auxiliary</span></div></article>`;
   }
 
   function graphSvg(graph) {
@@ -118,14 +130,14 @@
     graph.nodes.forEach((node) => {
       const p = byId[node.id];
       if (node.role === "inserted") {
-        svg += `<rect x="${p.x - 5}" y="${p.y - 5}" width="10" height="10" rx="2" fill="#f7e5d7" stroke="#d9905b" stroke-width="1.4"/>`;
+        svg += `<path d="M${p.x - 5},${p.y - 5} L${p.x + 5},${p.y + 5} M${p.x - 5},${p.y + 5} L${p.x + 5},${p.y - 5}" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round"/>`;
       } else if (node.role === "auxiliary") {
-        svg += `<circle cx="${p.x}" cy="${p.y}" r="6" fill="#fff" stroke="#355b51" stroke-width="1.5"/>`;
+        svg += `<circle cx="${p.x}" cy="${p.y}" r="6" fill="#fff" stroke="#000" stroke-width="1.5"/>`;
       } else {
-        svg += `<circle cx="${p.x}" cy="${p.y}" r="6" fill="#e0edf2" stroke="#406f87" stroke-width="1.4"/>`;
+        svg += `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#000"/>`;
       }
       const auxiliary = /^b_\{(\d+),(\d+)\}$/.exec(node.label);
-      const label = auxiliary ? `<tspan font-style="italic">b</tspan><tspan baseline-shift="sub" font-size="8">${auxiliary[1]},${auxiliary[2]}</tspan>` : esc(node.label);
+      const label = auxiliary ? `<tspan font-style="italic">b</tspan><tspan baseline-shift="sub" font-size="8">${edgeIndex(auxiliary[1], auxiliary[2])}</tspan>` : esc(node.label);
       svg += `<text x="${p.x}" y="${p.y - 13}" text-anchor="middle" fill="#354440" font-size="12" font-family="Georgia,Times New Roman,serif">${label}</text>`;
     });
     return svg + "</svg>";
@@ -200,10 +212,10 @@
   }
 
   function rulesMarkup(example) {
-    return `<div class="rules-card"><div class="rules-head"><div><h4>Explicit mutation rules</h4><p>All ${example.mutationRules.length} directed mutations from the ${example.clusterCount} clusters are listed, including reverse directions. Every subscript is a vertex set on the double extended graph. Disconnected factors are expanded; frozen variables are retained.</p></div><input class="search-input" type="search" placeholder="Filter by cluster or tube" aria-label="Filter mutation rules"></div><div class="rules-body"></div><div class="table-foot"><span class="rules-count" aria-live="polite"></span><button type="button" class="show-more" hidden>Show more</button></div></div>`;
+    return `<div class="rules-card"><div class="rules-head"><div><h4>Explicit mutation rules</h4><p>All ${example.mutationRules.length} directed mutations from the ${example.clusterCount} clusters are listed, including reverse directions. The subscript of each tube variable lists its vertices on the double extended graph. Disconnected factors are expanded; frozen variables are retained.</p></div><input class="search-input" type="search" placeholder="Filter by cluster or tube" aria-label="Filter mutation rules"></div><div class="rules-body"></div><div class="table-foot"><span class="rules-count" aria-live="polite"></span><button type="button" class="show-more" hidden>Show more</button></div></div>`;
   }
 
-  function bindDisclosures(example) {
+  function bindDisclosures(example, indexSeparator) {
     panel.querySelectorAll(".disclosure").forEach((button) => {
       button.addEventListener("click", () => {
         const target = document.getElementById(button.dataset.target);
@@ -212,13 +224,13 @@
         target.classList.toggle("visible", !expanded);
         if (!expanded && button.dataset.target === "rules-panel" && !target.dataset.initialized) {
           target.dataset.initialized = "true";
-          setupRules(example, target);
+          setupRules(example, target, indexSeparator);
         }
       });
     });
   }
 
-  function setupRules(example, target) {
+  function setupRules(example, target, indexSeparator) {
     const body = target.querySelector(".rules-body");
     const count = target.querySelector(".rules-count");
     const more = target.querySelector(".show-more");
@@ -226,19 +238,24 @@
     let limit = 60;
     const render = () => {
       const query = input.value.trim().toLowerCase();
-      const filtered = example.mutationRules.filter((rule) => !query ||
-        `C${rule.cluster} C${rule.target} ${rule.A} ${rule.B} ${rule.relation}`.toLowerCase().includes(query));
+      const filtered = example.mutationRules.filter((rule) => {
+        if (!query) return true;
+        const labels = `C${rule.cluster} C${rule.target} ${rule.A} ${rule.B} ${rule.relation}`;
+        const printed = `${clusterTex(rule.cluster)} ${clusterTex(rule.target)} ${setTex(rule.A)} ${setTex(rule.B)} ${exchangeTex(rule.relation, indexSeparator)}`;
+        return (labels + " " + printed).toLowerCase().includes(query);
+      });
       const visible = filtered.slice(0, limit);
       clearMath(body);
       body.innerHTML = visible.map((rule) => `<article class="mutation-rule">
-        <h5>${math(`C_{${rule.cluster}}\\longrightarrow C_{${rule.target}}`)}</h5>
-        <div class="mutation-equation math-scroll" tabindex="0" role="region" aria-label="Explicit exchange relation">${math(rule.displayRelation, true)}</div>
+        <h5>${math(`${clusterTex(rule.cluster)}\\longrightarrow ${clusterTex(rule.target)}`)}</h5>
+        <div class="mutation-equation math-scroll" tabindex="0" role="region" aria-label="Explicit exchange relation">${math(exchangeTex(rule.displayRelation, indexSeparator), true)}</div>
         <details class="rule-details"><summary>Tube replacement and path data</summary>
-          <div class="math-scroll">${math(`A=${setTex(rule.A)},\\quad B=${setTex(rule.B)}`)}</div>
-          <div class="math-scroll">${math(`i=${rule.i},\\quad j=${rule.j},\\quad \\widetilde P=(${rule.path.join(",")})`)}</div>
-          <div class="math-scroll">${math(`R=${setTex(rule.R)}`)}</div>
-          <div class="math-scroll">${math(`R\\oplus i=${setTex(rule.RplusI)},\\quad R\\ominus i=${setTex(rule.RminusI)}`)}</div>
-          <div class="math-scroll">${math(`R\\oplus j=${setTex(rule.RplusJ)},\\quad R\\ominus j=${setTex(rule.RminusJ)}`)}</div>
+          <div class="math-scroll">${math(`\\widehat T=${setTex(rule.A)},\\quad \\widehat T'=${setTex(rule.B)}`)}</div>
+          <div class="math-scroll">${math(`i=\\phi_\\tau(\\widehat T)=${setTex(rule.i)},\\quad j=\\phi_{\\tau'}(\\widehat T')=${setTex(rule.j)}`)}</div>
+          <div class="math-scroll">${math(`\\widehat p=${setTex(rule.internalPath)},\\quad \\widehat T\\cap\\widehat T'=${setTex(rule.intersection)}`)}</div>
+          <div class="math-scroll">${math(`\\widehat L_i=\\widehat T\\setminus(\\widehat T'\\cup\\{i\\})=${setTex(rule.exclusiveT)}`)}</div>
+          <div class="math-scroll">${math(`\\widehat L_j=\\widehat T'\\setminus(\\widehat T\\cup\\{j\\})=${setTex(rule.exclusiveTPrime)}`)}</div>
+          <div class="math-scroll">${math(`\\widehat J=(\\widehat T\\cap\\widehat T')\\setminus\\widehat p=${setTex(rule.offPath)}`)}</div>
         </details></article>`).join("") || '<p class="muted">No matching mutations.</p>';
       count.textContent = `${visible.length} of ${filtered.length} matching rows`;
       more.hidden = visible.length >= filtered.length;
@@ -250,7 +267,7 @@
   }
 
   function clusterTableMarkup(example) {
-    const rows = example.clusters.map((cluster) => `<tr><td>${math(`C_{${cluster.index}}`)}</td><td class="cluster-label">${math(setTex(cluster.label))}</td></tr>`).join("");
+    const rows = example.clusters.map((cluster) => `<tr><td>${math(clusterTex(cluster.index))}</td><td class="cluster-label">${math(setTex(cluster.label))}</td></tr>`).join("");
     return `<div class="cluster-table-wrap"><table><thead><tr><th>cluster</th><th>mutable tubes</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 

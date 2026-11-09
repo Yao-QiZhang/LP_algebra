@@ -2,7 +2,7 @@
 """Check every displayed exchange using exact integer principal minors.
 
 These two diagonal assignments are finite regression checks, not a proof of
-the general graph-LP identity. No E-to-V substitution is involved.
+the general graph-LP identity. No O-to-H substitution is involved.
 """
 import json
 import re
@@ -13,8 +13,47 @@ from pathlib import Path
 from generate_data import exchange_terms, path_sum_terms
 
 
+def ordered_vertices(label):
+    return re.findall(r"b_\{\d+,\d+\}|\d+", label)
+
+
 def vertices(label):
-    return frozenset(re.findall(r"b_\{\d+,\d+\}|\d+", label))
+    return frozenset(ordered_vertices(label))
+
+
+def check_label_order(example, edges):
+    labels = set(example["frozen"])
+    for cluster in example["clusters"]:
+        labels.update(cluster["tubes"])
+        assert cluster["label"] == "{" + ", ".join(cluster["tubes"]) + "}"
+    assert example["initialCluster"] == example["clusters"][0]["label"]
+    for rule in example["mutationRules"]:
+        labels.update(rule[k] for k in ("A", "B", "parent", "R", "RplusI", "RplusJ", "RminusI", "RminusJ",
+                                      "internalPath", "intersection", "exclusiveT", "exclusiveTPrime", "offPath"))
+        labels.update(f["tube"] for t in rule["rhs"] for f in t["factors"])
+    for label in labels:
+        sequence = ordered_vertices(label)
+        assert len(sequence) == len(set(sequence)), label
+        adjacency = {v: {w for w in sequence if frozenset((v, w)) in edges} for v in sequence}
+        remaining = set(sequence)
+        while remaining:
+            component, todo = set(), [next(iter(remaining))]
+            while todo:
+                v = todo.pop()
+                if v not in component:
+                    component.add(v)
+                    todo.extend(adjacency[v] - component)
+            remaining -= component
+            positions = [i for i, v in enumerate(sequence) if v in component]
+            assert positions == list(range(positions[0], positions[-1] + 1)), label
+            if all(len(adjacency[v]) <= 2 for v in component):
+                path = sequence[positions[0]:positions[-1] + 1]
+                assert all(frozenset((a, b)) in edges for a, b in zip(path, path[1:])), label
+    if example["id"] == "chain-2":
+        assert example["initialCluster"] == "{{1, b_{1,2}, 2}}"
+        assert {c["label"] for c in example["clusters"]} == {
+            "{{1, b_{1,2}, 2}}", "{{2, b_{2,3}, 3}}"}
+    print(f"PASS {example['id']}: {len(labels)} distinct vertex-set labels, component and path ordering")
 
 
 def determinant(matrix):
@@ -37,6 +76,7 @@ def check_example(example):
     graph = example["graphs"]["double"]
     names = {v["id"]: v["label"] for v in graph["nodes"]}
     edges = {frozenset((names[a], names[b])) for a, b in graph["edges"]}
+    check_label_order(example, edges)
     frozen = {vertices(t) for t in example["frozen"]}
     clusters = {c["index"]: {vertices(t) for t in c["tubes"]} | frozen
                 for c in example["clusters"]}
@@ -58,6 +98,13 @@ def check_example(example):
 
         for rule in example["mutationRules"]:
             A, B = vertices(rule["A"]), vertices(rule["B"])
+            path = frozenset(rule["path"][1:-1])
+            assert vertices(rule["internalPath"]) == path <= A & B
+            assert vertices(rule["intersection"]) == A & B
+            assert vertices(rule["exclusiveT"]) == A - B - {rule["i"]}
+            assert vertices(rule["exclusiveTPrime"]) == B - A - {rule["j"]}
+            assert vertices(rule["offPath"]) == (A & B) - path
+            assert r"\widehat O_" in rule["relation"] and "E_" not in rule["relation"]
             source, target = clusters[rule["cluster"]], clusters[rule["target"]]
             assert source - target == {A} and target - source == {B}
             assert all(f["power"] > 0 for t in rule["rhs"] for f in t["factors"])
@@ -68,6 +115,10 @@ def check_example(example):
                     value *= Fraction(energy(vertices(factor["tube"]))) ** factor["power"]
                 rhs += value
             assert energy(A) * energy(B) == rhs, (example["id"], rule)
+            tree_rhs = energy(A | B) * energy(A & B) + (
+                energy(vertices(rule["exclusiveT"])) * energy(vertices(rule["exclusiveTPrime"])) *
+                energy(vertices(rule["offPath"])) ** 2)
+            assert tree_rhs == rhs, (example["id"], "tree decomposition", rule)
     print(f"PASS {example['id']}: {len(clusters)} clusters, {len(pairs)} explicit exchanges, two exact assignments")
 
 

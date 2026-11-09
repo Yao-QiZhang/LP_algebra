@@ -196,8 +196,31 @@ def ordinary_label_map(vertices, edges, kind):
     return {v: str(v) for v in vertices}, list(vertices)
 
 
+def tube_vertex_order(tube, order, edges):
+    """List each component along its path, or branch by branch if it forks."""
+    rank = {v: i for i, v in enumerate(order)}
+    adjacency = {v: set() for v in tube}
+    for a, b in edges:
+        if a in adjacency and b in adjacency:
+            adjacency[a].add(b)
+            adjacency[b].add(a)
+    result, seen = [], set()
+
+    def visit(v):
+        seen.add(v)
+        result.append(v)
+        for w in sorted(adjacency[v], key=rank.__getitem__):
+            if w not in seen:
+                visit(w)
+
+    for component in sorted(components(tube, edges), key=lambda c: min(rank[v] for v in c)):
+        branches = [v for v in component if len(adjacency[v]) > 2]
+        endpoints = [v for v in component if len(adjacency[v]) <= 1]
+        visit(min(branches or endpoints or component, key=rank.__getitem__))
+    return result
+
+
 def labels_for_graph(vertices, edges, kind, aux_by_edge=None):
-    # For the double graph, old vertices are labelled first, then b_{u,v}.
     if aux_by_edge is None:
         mapping, order = ordinary_label_map(vertices, edges, kind)
         return mapping, order
@@ -208,18 +231,17 @@ def labels_for_graph(vertices, edges, kind, aux_by_edge=None):
     for (a, b), aux in aux_by_edge.items():
         endpoints = sorted((old_map.get(a, str(a)), old_map.get(b, str(b))), key=lambda z: (len(z), z))
         mapping[aux] = "b_{%s,%s}" % (endpoints[0], endpoints[1])
-    return mapping, order + list(aux_by_edge.values())
+    return mapping, tube_vertex_order(vertices, order + list(aux_by_edge.values()), edges)
 
 
-def tube_label(tube, label_map, order):
-    rank = {v: i for i, v in enumerate(order)}
-    return "{" + ", ".join(label_map[v] for v in sorted(tube, key=lambda x: rank.get(x, 999))) + "}"
+def tube_label(tube, label_map, order, edges):
+    return "{" + ", ".join(label_map[v] for v in tube_vertex_order(tube, order, edges)) + "}"
 
 
-def tubing_label(tubing, frozen, label_map, order):
+def tubing_label(tubing, frozen, label_map, order, edges):
     frozen = set(frozen)
     mutable = [t for t in tubing if t not in frozen]
-    return "{" + ", ".join(tube_label(t, label_map, order) for t in mutable) + "}"
+    return "{" + ", ".join(tube_label(t, label_map, order, edges) for t in mutable) + "}"
 
 
 def induced_connected_subsets(vertices, edges):
@@ -307,17 +329,17 @@ def exchange_terms(m, vertices, edges):
     return [(coefficient, factors) for factors, coefficient in combined.items()]
 
 
-def energy_tex(tube, label_map, order):
-    label = tube_label(tube, label_map, order)
-    return r"E_{\{" + label[1:-1] + r"\}}"
+def energy_tex(tube, label_map, order, edges):
+    label = tube_label(tube, label_map, order, edges)
+    return r"\widehat O_{" + label[1:-1] + "}"
 
 
-def term_tex(coefficient, factors, label_map, order):
+def term_tex(coefficient, factors, label_map, order, edges):
     numerator, denominator = [], []
     if coefficient != 1:
         numerator.append(str(coefficient))
     for tube, power in factors:
-        factor = energy_tex(tube, label_map, order)
+        factor = energy_tex(tube, label_map, order, edges)
         if abs(power) != 1:
             factor += "^{" + str(abs(power)) + "}"
         (numerator if power > 0 else denominator).append(factor)
@@ -407,22 +429,27 @@ def graph_payload(n, kind, title, description):
             minus_i = tuple(sorted((R | {m["i"]}) - set(plus_i)))
             minus_j = tuple(sorted((R | {m["j"]}) - set(plus_j)))
             terms = exchange_terms(m, hat_vertices, hat_edges)
-            lhs = energy_tex(m["A"], hat_label, hat_order) + r"\," + energy_tex(m["B"], hat_label, hat_order)
-            rhs = [term_tex(c, factors, hat_label, hat_order) for c, factors in terms]
+            lhs = energy_tex(m["A"], hat_label, hat_order, hat_edges) + r"\," + energy_tex(m["B"], hat_label, hat_order, hat_edges)
+            rhs = [term_tex(c, factors, hat_label, hat_order, hat_edges) for c, factors in terms]
             rules.append({
                 "cluster": ci, "target": ni,
-                "A": tube_label(m["A"], hat_label, hat_order),
-                "B": tube_label(m["B"], hat_label, hat_order),
+                "A": tube_label(m["A"], hat_label, hat_order, hat_edges),
+                "B": tube_label(m["B"], hat_label, hat_order, hat_edges),
                 "i": hat_label[m["i"]], "j": hat_label[m["j"]],
-                "parent": tube_label(m["parent"], hat_label, hat_order),
+                "parent": tube_label(m["parent"], hat_label, hat_order, hat_edges),
                 "path": [hat_label[v] for v in m["path"]],
-                "R": tube_label(m["R"], hat_label, hat_order),
-                "RplusI": tube_label(plus_i, hat_label, hat_order),
-                "RplusJ": tube_label(plus_j, hat_label, hat_order),
-                "RminusI": tube_label(minus_i, hat_label, hat_order),
-                "RminusJ": tube_label(minus_j, hat_label, hat_order),
+                "internalPath": tube_label(m["path"][1:-1], hat_label, hat_order, hat_edges),
+                "intersection": tube_label(set(m["A"]) & set(m["B"]), hat_label, hat_order, hat_edges),
+                "exclusiveT": tube_label(set(m["A"]) - set(m["B"]) - {m["i"]}, hat_label, hat_order, hat_edges),
+                "exclusiveTPrime": tube_label(set(m["B"]) - set(m["A"]) - {m["j"]}, hat_label, hat_order, hat_edges),
+                "offPath": tube_label((set(m["A"]) & set(m["B"])) - set(m["path"]), hat_label, hat_order, hat_edges),
+                "R": tube_label(m["R"], hat_label, hat_order, hat_edges),
+                "RplusI": tube_label(plus_i, hat_label, hat_order, hat_edges),
+                "RplusJ": tube_label(plus_j, hat_label, hat_order, hat_edges),
+                "RminusI": tube_label(minus_i, hat_label, hat_order, hat_edges),
+                "RminusJ": tube_label(minus_j, hat_label, hat_order, hat_edges),
                 "rhs": [{"coefficient": c, "factors": [
-                    {"tube": tube_label(tube, hat_label, hat_order), "power": power}
+                    {"tube": tube_label(tube, hat_label, hat_order, hat_edges), "power": power}
                     for tube, power in factors]} for c, factors in terms],
                 "relation": lhs + "=" + "+".join(rhs),
                 "displayRelation": r"\begin{aligned}&" + lhs + r"\\&\quad=" +
@@ -455,14 +482,14 @@ def graph_payload(n, kind, title, description):
 
     clusters_json = []
     for i, c in enumerate(clusters, start=1):
-        clusters_json.append({"index": i, "label": tubing_label(c, frozen, hat_label, hat_order),
-                              "tubes": [tube_label(t, hat_label, hat_order) for t in c if t not in frozen]})
+        clusters_json.append({"index": i, "label": tubing_label(c, frozen, hat_label, hat_order, hat_edges),
+                              "tubes": [tube_label(t, hat_label, hat_order, hat_edges) for t in c if t not in frozen]})
     f_vector = f
     return {
         "id": f"{kind}-{n}", "title": title, "description": description,
         "dimension": d, "clusterCount": len(clusters), "fVector": f_vector,
-        "frozen": [tube_label(t, hat_label, hat_order) for t in frozen],
-        "initialCluster": tubing_label(clusters[0], frozen, hat_label, hat_order),
+        "frozen": [tube_label(t, hat_label, hat_order, hat_edges) for t in frozen],
+        "initialCluster": tubing_label(clusters[0], frozen, hat_label, hat_order, hat_edges),
         "graphs": {
             "physical": graph_obj(physical, physical_edges, physical_label, "physical"),
             "extended": graph_obj(gamma_vertices, gamma_edges, gamma_label, "extended"),
@@ -477,7 +504,7 @@ def graph_payload(n, kind, title, description):
 def main():
     payload = {
         "generatedFrom": "LP algebra/website/archive/20261003_legacy_anc/anc/LP_algebra.m",
-        "generalFormula": r"E_{R\oplus i}E_{R\oplus j}=\frac{E_{R\cup\{i,j\}}E_R+P_R^{i,j}P_R^{j,i}}{E_{R\ominus i}E_{R\ominus j}}",
+        "generalFormula": r"O_{R\oplus i}O_{R\oplus j}=\frac{O_{R\cup\{i,j\}}O_R+P_R^{i,j}P_R^{j,i}}{O_{R\ominus i}O_{R\ominus j}}",
         "examples": [
             graph_payload(2, "chain", "Two-site chain", "The selected face is an interval: one mutable tube and two clusters."),
             graph_payload(3, "chain", "Three-site chain", r"The selected face is the three-dimensional \(A_3\) associahedron with fourteen clusters."),

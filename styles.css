@@ -70,6 +70,7 @@ h2 { margin-bottom: 13px; font-size: clamp(31px, 4vw, 50px); line-height: 1.05; 
 .formula-notes { display: grid; align-content: center; gap: 16px; color: var(--muted); font-size: 13px; }
 .formula-notes > div { padding-bottom: 13px; border-bottom: 1px solid var(--line); }
 .formula-notes > div:last-child { padding-bottom: 0; border-bottom: 0; }
+.tree-formula { grid-template-columns: minmax(0, 1fr); margin-top: 22px; gap: 18px; }
 .formula-label { display: block; margin-bottom: 5px; color: var(--ink); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 
 .example-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
@@ -91,9 +92,9 @@ h2 { margin-bottom: 13px; font-size: clamp(31px, 4vw, 50px); line-height: 1.05; 
 .graph-canvas { display: block; width: 100%; min-width: 310px; }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 17px 15px; color: var(--muted); font-size: 11px; }
 .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border: 1px solid currentColor; border-radius: 50%; vertical-align: -1px; }
-.legend .physical { color: var(--blue); background: rgba(64,111,135,.22); }
-.legend .inserted { color: var(--orange); border-radius: 2px; background: rgba(217,144,91,.22); }
-.legend .auxiliary { color: var(--green-dark); background: transparent; }
+.legend .physical { color: #000; background: #000; }
+.legend .inserted { color: #000; border: 0; border-radius: 0; font-style: normal; font-size: 16px; line-height: 9px; text-align: center; }
+.legend .auxiliary { color: #000; background: #fff; }
 
 .info-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 14px; margin-top: 14px; }
 .info-card { padding: 21px; }

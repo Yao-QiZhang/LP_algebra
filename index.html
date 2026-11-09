@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cosmology meets Laurent phenomenon algebra</title>
+  <title>Laurent Phenomenon Algebras for Cosmology: Tree Graphs</title>
   <meta name="description" content="An interactive ancillary file for graph LP algebras on double extended graphs.">
   <link rel="stylesheet" href="styles.css">
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
@@ -26,8 +26,8 @@
     <section class="hero shell">
       <div class="hero-copy">
         <p class="eyebrow">Ancillary web companion</p>
-        <h1>From tube alphabets<br><em>to graph LP algebras.</em></h1>
-        <p class="lede">Explore the kinematic combinatorics behind the Laurent phenomenon algebra construction: a graph, its two extensions, the selected graph-associahedral face, and the mutations that connect its clusters.</p>
+        <h1>From symbol alphabets<br><em>to graph LP algebras.</em></h1>
+        <p class="lede">Explore the kinematic combinatorics behind the Laurent phenomenon algebra construction.</p>
         <div class="hero-actions">
           <a class="button primary" href="#examples">Explore examples <span>↘</span></a>
           <a class="button quiet" href="#formula">Read the rule <span>↓</span></a>
@@ -35,8 +35,8 @@
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="hero-node hero-node-a"><span>\(E_A\)</span></div>
-        <div class="hero-node hero-node-b"><span>\(E_B\)</span></div>
+        <div class="hero-node hero-node-a"><span>\(O_T\)</span></div>
+        <div class="hero-node hero-node-b"><span>\(O_{T'}\)</span></div>
         <div class="hero-node hero-node-c"><span>\(P_R^{i,j}\)</span></div>
         <div class="hero-line line-a"></div><div class="hero-line line-b"></div><div class="hero-line line-c"></div>
       </div>
@@ -44,8 +44,8 @@
 
     <section id="about" class="shell section-block about-section companion-section">
       <div class="about-grid">
-        <div><p class="eyebrow">Companion website</p><h2>Cosmology meets Laurent phenomenon algebra.</h2></div>
-        <div><p>Companion website for our Laurent phenomenon algebra paper by Mattia Capuano, Livia Ferro, Tomasz Łukowski, Alessandro Palazio and Yao-Qi Zhang, <span class="arxiv-placeholder">[arXiv:2610.xxxx]</span>. Send comments to <a href="mailto:y.zhang59@herts.ac.uk">y.zhang59@herts.ac.uk</a>.</p></div>
+        <div><p class="eyebrow">Companion website</p><h2>Laurent Phenomenon Algebras for Cosmology: Tree Graphs</h2></div>
+        <div><p>Companion website for our Laurent phenomenon algebra paper by Mattia Capuano, Livia Ferro, Tomasz Łukowski, Alessandro Palazio and Yao-Qi Zhang, <span class="arxiv-placeholder">[arXiv:2611.xxxxx]</span>. Send comments to <a href="mailto:y.zhang59@herts.ac.uk">y.zhang59@herts.ac.uk</a>.</p></div>
       </div>
     </section>
 
@@ -53,26 +53,35 @@
       <div class="section-heading">
         <p class="eyebrow">01 / General mutation</p>
         <h2>The path-sum exchange identity</h2>
-        <p>For a mutation at the tube \(T_i\), with parent \(j=i^+\) and \(R=T_j\setminus\{i,j\}\), the graph LP relation is written in terms of connected-component factors and admissible paths.</p>
+        <p>For a connected undirected graph \(\Gamma\), the root variable \(O_\Gamma\) is frozen in the graph LP algebra \(\mathcal A'_\Gamma\). Each maximal u-tubing \(\tau\) labels a cluster \(\chi_\tau\). Mutation replaces a mutable tube \(T\) by the unique other tube \(T'\) that completes \(\tau\setminus\{T\}\) to a maximal u-tubing \(\tau'\). Write \(i=\phi_\tau(T)\) and \(j=\phi_{\tau'}(T')\) for the vertices left uncovered by the smaller tubes in \(T\) and \(T'\), respectively. Set \(R=(T\cup T')\setminus\{i,j\}\).</p>
       </div>
       <div class="formula-card">
         <div class="formula-main">\[
-          E_{R\oplus i}E_{R\oplus j}
-          =\frac{E_{R\cup\{i,j\}}E_R+P_R^{i,j}P_R^{j,i}}
-          {E_{R\ominus i}E_{R\ominus j}}.
+          O_{R\oplus i}O_{R\oplus j}
+          =\frac{O_{R\cup\{i,j\}}O_R+P_R^{i,j}P_R^{j,i}}
+          {O_{R\ominus i}O_{R\ominus j}}.
         \]</div>
         <div class="formula-notes">
-          <div><span class="formula-label">Path sum</span><div class="inline-math math-scroll">\(P_R^{i,j}=\sum_{\gamma:i\to_R j}E_{R\setminus V(\gamma)}\)</div>The sum runs over simple paths from \(i\) to \(j\) whose internal vertices lie in \(R\).</div>
-          <div><span class="formula-label">Components</span>In the subgraph on \(R\cup\{i\}\), \(R\oplus i\) is the component containing \(i\), and \(R\ominus i\) is the union of the remaining components. For disconnected \(S\), \(E_S=\prod_{C\in\pi_0(S)}E_C\), with \(E_{\varnothing}=1\).</div>
-          <div><span class="formula-label">Tree case</span>There is one admissible path, so the identity reduces to the three-term tree exchange used below.</div>
+          <div><span class="formula-label">Path sum</span><div class="inline-math math-scroll">\(P_R^{i,j}=\sum_{p:\,i\to_R j}O_{R\setminus p}\)</div>The sum runs over all simple paths from \(i\) to \(j\) whose internal vertices lie in \(R\). In \(R\setminus p\), the internal vertices of the path are removed from \(R\).</div>
+          <div><span class="formula-label">Components</span>In the subgraph on \(R\cup\{i\}\), \(R\oplus i\) is the component containing \(i\), and \(R\ominus i\) is the union of the remaining components. The exchanged tubes are \(T=R\oplus i\) and \(T'=R\oplus j\). For any subgraph \(S\), write \(\operatorname{Conn}(S)\) for its set of connected components. Then \(O_S=\prod_{C_i\in\operatorname{Conn}(S)}O_{C_i}\), with \(O_{\varnothing}=1\).</div>
         </div>
+      </div>
+      <div class="formula-card tree-formula">
+        <div class="formula-notes"><div><span class="formula-label">Tree mutation</span>On a tree, let \(p\) be the internal vertices of the unique path from \(i\) to \(j\), excluding its endpoints. Then \(p\subseteq T\cap T'\), and the exchange becomes</div></div>
+        <div class="formula-main math-scroll">\[
+          O_T O_{T'}=O_{T\cup T'}O_{T\cap T'}
+          +O_{T\setminus(T'\cup\{i\})}\,
+          O_{T'\setminus(T\cup\{j\})}\,
+          O_{(T\cap T')\setminus p}^{\,2}.
+        \]</div>
+        <div class="formula-notes"><div>The off-path components of \(T\cap T'\) occur in both remainders, producing the squared factor. It is \(1\) when the intersection is exactly the internal path. In the examples below, \(\widehat T\) is a u-tube on the double extended graph \(\widehat G\), with cluster variable \(\widehat O_{\widehat T}\).</div></div>
       </div>
     </section>
 
     <section id="examples" class="shell section-block examples-section">
       <div class="section-heading split-heading">
         <div><p class="eyebrow">02 / Concrete graphs</p><h2>Three selected faces</h2></div>
-        <p class="section-aside">Choose an example to inspect the physical graph \(G\), its extended graph \(\Gamma\), and the double extension \(\widehat{\Gamma}\). The old singletons and the full tube are frozen throughout.</p>
+        <p class="section-aside">Each example shows the physical graph \(G\), its extended graph \(\widetilde G\), and its double extended graph \(\widehat G\). Freezing the root and all XY singlets gives the algebra \(\mathcal A_{\widehat G}^{\mathcal F}\) with frozen variables \(\mathcal F=\{\widehat O_{\widehat G}\}\cup\{\widehat O_v:v\in V_{\widetilde G}\}\). Its cluster polytope is the face \(\mathcal P_G\) of \(\operatorname{Asso}(\widehat G)\).</p>
       </div>
       <div id="example-tabs" class="example-tabs" role="tablist" aria-label="Examples"></div>
       <div id="example-panel" class="example-panel"></div>
