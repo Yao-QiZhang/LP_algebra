@@ -248,7 +248,7 @@
       clearMath(body);
       body.innerHTML = visible.map((rule) => `<article class="mutation-rule">
         <h5>${math(`${clusterTex(rule.cluster)}\\longrightarrow ${clusterTex(rule.target)}`)}</h5>
-        <div class="mutation-equation math-scroll" tabindex="0" role="region" aria-label="Explicit exchange relation">${math(exchangeTex(rule.displayRelation, indexSeparator), true)}</div>
+        <div class="mutation-equation math-scroll" tabindex="0" role="region" aria-label="Explicit exchange relation">${math(exchangeTex(rule.relation, indexSeparator), true)}</div>
         <details class="rule-details"><summary>Tube replacement and path data</summary>
           <div class="math-scroll">${math(`\\widehat T=${setTex(rule.A)},\\quad \\widehat T'=${setTex(rule.B)}`)}</div>
           <div class="math-scroll">${math(`i=\\phi_\\tau(\\widehat T)=${setTex(rule.i)},\\quad j=\\phi_{\\tau'}(\\widehat T')=${setTex(rule.j)}`)}</div>
