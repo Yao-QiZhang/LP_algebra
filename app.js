@@ -4,6 +4,10 @@
   const DATA = window.LP_DATA;
   const tabs = document.getElementById("example-tabs");
   const panel = document.getElementById("example-panel");
+  const editor = createGraphEditor(document.getElementById("graph-editor"), example => {
+    if (example) renderExample(example);
+    else { clearMath(panel); panel.replaceChildren(); }
+  });
 
   const esc = (value) => String(value)
     .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -37,39 +41,36 @@
   }
 
   function init() {
-    DATA.examples.forEach((example, index) => {
+    [...DATA.examples, {id:"custom", title:"Draw your own graph"}].forEach((example, index) => {
       const button = document.createElement("button");
-      button.className = "tab" + (index === 0 ? " active" : "");
+      button.className = "tab";
       button.type = "button";
-      button.role = "tab";
-      button.id = `tab-${example.id}`;
-      button.setAttribute("aria-controls", "example-panel");
-      button.textContent = example.title;
-      button.setAttribute("aria-selected", index === 0 ? "true" : "false");
-      button.addEventListener("click", () => selectExample(index));
+      button.setAttribute("aria-controls", "graph-editor example-panel");
+      button.textContent = ["2-site chain", "3-site chain", "4-site star"][index] || example.title;
+      button.addEventListener("click", () => {
+        selectExample(index);
+        document.querySelector(index === DATA.examples.length ? "#graph-editor h3" : "#example-title").focus({preventScroll:true});
+      });
       tabs.appendChild(button);
     });
-    renderExample(0);
+    selectExample(0);
   }
 
   function selectExample(index) {
     [...tabs.children].forEach((button, i) => {
-      const active = i === index;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-selected", active ? "true" : "false");
+      button.hidden = i === index;
     });
-    renderExample(index);
+    const custom = index === DATA.examples.length;
+    if (custom) editor.show();
+    else { editor.hide(); renderExample(DATA.examples[index]); }
   }
 
-  function renderExample(index) {
-    const example = DATA.examples[index];
+  function renderExample(example) {
     const indexSeparator = example.graphs.extended.nodes.some(node => node.label.length > 1) ? ", " : "";
     clearMath(panel);
-    panel.setAttribute("role", "tabpanel");
-    panel.setAttribute("aria-labelledby", `tab-${example.id}`);
     panel.innerHTML = `
       <div class="panel-header">
-        <div><h3>${esc(example.title)}</h3><p>${esc(example.description)}</p></div>
+        <div><h3 id="example-title" tabindex="-1">${esc(example.title)}</h3><p>${esc(example.description)}</p></div>
         <div class="panel-badge">${example.dimension}D selected face · ${plural(example.clusterCount, "cluster")}</div>
       </div>
       <div class="graph-grid">
@@ -98,7 +99,7 @@
         <button class="disclosure" type="button" data-target="polytope-panel" aria-expanded="false">Graph associahedron <span class="chev">⌄</span></button>
         <button class="disclosure" type="button" data-target="rules-panel" aria-expanded="false">Mutation rules <span class="chev">⌄</span></button>
       </div>
-      <div id="polytope-panel" class="hidden-panel">${polytopeMarkup(example)}</div>
+      <div id="polytope-panel" class="hidden-panel"></div>
       <div id="rules-panel" class="hidden-panel">${rulesMarkup(example)}</div>
       <details class="cluster-table-section"><summary>Cluster labels · maximal u-tubings with frozen tubes omitted</summary><div class="cluster-table-content"></div></details>
     `;
@@ -108,8 +109,7 @@
       if (!clusterDetails.open || clusterDetails.dataset.initialized) return;
       clusterDetails.dataset.initialized = "true";
       const content = clusterDetails.querySelector(".cluster-table-content");
-      content.innerHTML = clusterTableMarkup(example);
-      typeset(content);
+      showClusterTable(example, content);
     });
     typeset(panel);
   }
@@ -123,9 +123,11 @@
     const width = positions.width, height = positions.height;
     const byId = Object.fromEntries(positions.nodes.map((node) => [node.id, node]));
     let svg = `<svg class="graph-canvas" viewBox="0 0 ${width} ${height}" role="img" aria-label="graph diagram">`;
-    graph.edges.forEach(([a, b]) => {
+    graph.edges.forEach(([a, b], index) => {
       const x1 = byId[a].x, y1 = byId[a].y, x2 = byId[b].x, y2 = byId[b].y;
-      svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9eb1aa" stroke-width="1.4"/>`;
+      const c = positions.controls?.[index];
+      const d = `M${x1},${y1} ` + (c ? `Q${c.x},${c.y} ` : "L") + `${x2},${y2}`;
+      svg += `<path d="${d}" fill="none" stroke="#9eb1aa" stroke-width="1.4"/>`;
     });
     graph.nodes.forEach((node) => {
       const p = byId[node.id];
@@ -144,6 +146,16 @@
   }
 
   function layoutGraph(graph) {
+    if (graph.nodes.every(node => Number.isFinite(node.x) && Number.isFinite(node.y))) {
+      const extent = graph.nodes.concat((graph.controls || []).filter(Boolean));
+      const xs = extent.map(v=>v.x), ys = extent.map(v=>v.y);
+      const left = Math.min(...xs), top = Math.min(...ys);
+      const w = Math.max(...xs)-left, h = Math.max(...ys)-top;
+      const scale = Math.min(305/Math.max(1,w), 182/Math.max(1,h));
+      const project = v => ({x:180+(v.x-left-w/2)*scale, y:124+(v.y-top-h/2)*scale});
+      return {width:360, height:240, nodes:graph.nodes.map(v=>({id:v.id,...project(v)})),
+        controls:graph.controls?.map(c => c && project(c))};
+    }
     const width = 360, height = graph.nodes.length > 9 ? 300 : 185, nodes = graph.nodes, edges = graph.edges;
     const adjacency = Object.fromEntries(nodes.map((node) => [node.id, []]));
     edges.forEach(([a, b]) => { adjacency[a].push(b); adjacency[b].push(a); });
@@ -185,7 +197,9 @@
   function polytopeMarkup(example) {
     const poly = example.polytope;
     let svg;
-    if (poly.points3d) {
+    if (poly.edges.length > 2000) {
+      svg = '<canvas class="polytope-svg" width="900" height="850" role="img" aria-label="Mutation graph, drawn with straight edges"></canvas>';
+    } else if (poly.points3d) {
       svg = demoPolytopeSvg(poly);
     } else {
       const points = Object.fromEntries(poly.points.map((point) => [point.id, point]));
@@ -193,8 +207,7 @@
       const nodes = poly.points.map((point) => `<circle class="poly-node" cx="${point.x}" cy="${point.y}" r="${poly.points.length > 50 ? 2.25 : 5}"/>`).join("");
       svg = `<svg class="polytope-svg" viewBox="-12 -12 ${poly.width + 24} ${poly.height + 24}" role="img" aria-label="graph associahedral mutation skeleton">${lines}${nodes}</svg>`;
     }
-    const note = example.id === "star-4" ? "The 5D star face is shown by its mutation 1-skeleton; the complete combinatorial information is retained in the f-vector and cluster labels below." : example.id === "chain-3" ? "The three-dimensional chain rendering uses the saved Graphics3D output from the ancillary notebook." : "The two clusters are the endpoints of the interval.";
-    return `<div class="polytope-card"><div class="polytope-meta"><span>${esc(poly.caption)}</span><span>${example.clusterCount} vertices · ${example.fVector[example.fVector.length - 1]} facets</span></div><div class="polytope-wrap">${svg}</div><p class="muted" style="margin:12px 0 0;font-size:12px">${note}</p></div>`;
+    return `<div class="polytope-card"><div class="polytope-meta"><span>${example.clusterCount + (example.clusterCount===1 ? " vertex" : " vertices")} · ${example.fVector.at(-1) ?? 0} facets</span></div><div class="polytope-wrap">${svg}</div></div>`;
   }
 
   function demoPolytopeSvg(poly) {
@@ -208,7 +221,7 @@
     const points = Object.fromEntries(projected.map((point) => [point.id, point]));
     const lines = poly.edges.slice().sort((a, b) => ((points[a[0]].depth + points[a[1]].depth) - (points[b[0]].depth + points[b[1]].depth))).map(([a, b]) => `<line class="poly-edge demo-edge" x1="${points[a].x.toFixed(2)}" y1="${points[a].y.toFixed(2)}" x2="${points[b].x.toFixed(2)}" y2="${points[b].y.toFixed(2)}"/>`).join("");
     const nodes = projected.slice().sort((a, b) => a.depth - b.depth).map((point) => `<circle class="poly-node demo-node" cx="${point.x.toFixed(2)}" cy="${point.y.toFixed(2)}" r="4.1"/>`).join("");
-    return `<svg class="polytope-svg" viewBox="0 0 370 340" role="img" aria-label="three-dimensional graph associahedron from the ancillary notebook">${lines}${nodes}</svg>`;
+    return `<svg class="polytope-svg" viewBox="0 0 370 340" role="img" aria-label="three-dimensional graph associahedron">${lines}${nodes}</svg>`;
   }
 
   function rulesMarkup(example) {
@@ -222,6 +235,11 @@
         const expanded = button.getAttribute("aria-expanded") === "true";
         button.setAttribute("aria-expanded", expanded ? "false" : "true");
         target.classList.toggle("visible", !expanded);
+        if (!expanded && target.id === "polytope-panel" && !target.hasChildNodes()) {
+          target.innerHTML = polytopeMarkup(example);
+          const canvas = target.querySelector("canvas");
+          if (canvas) drawSkeleton(canvas, example.polytope);
+        }
         if (!expanded && button.dataset.target === "rules-panel" && !target.dataset.initialized) {
           target.dataset.initialized = "true";
           setupRules(example, target, indexSeparator);
@@ -238,37 +256,89 @@
     let limit = 60;
     const render = () => {
       const query = input.value.trim().toLowerCase();
-      const filtered = example.mutationRules.filter((rule) => {
-        if (!query) return true;
-        const labels = `C${rule.cluster} C${rule.target} ${rule.A} ${rule.B} ${rule.relation}`;
-        const printed = `${clusterTex(rule.cluster)} ${clusterTex(rule.target)} ${setTex(rule.A)} ${setTex(rule.B)} ${exchangeTex(rule.relation, indexSeparator)}`;
-        return (labels + " " + printed).toLowerCase().includes(query);
+      const filtered = !query ? example.mutationRules : example.mutationRules.filter((row) => {
+        const rule = row.detail || row;
+        const clusterLabels = `C${row.cluster} C${row.target} ${clusterTex(row.cluster)} ${clusterTex(row.target)}`;
+        return clusterLabels.toLowerCase().includes(query) || searchableRule(rule).includes(query);
       });
       const visible = filtered.slice(0, limit);
       clearMath(body);
-      body.innerHTML = visible.map((rule) => `<article class="mutation-rule">
-        <h5>${math(`${clusterTex(rule.cluster)}\\longrightarrow ${clusterTex(rule.target)}`)}</h5>
+      body.innerHTML = visible.map((row) => {
+        const rule = row.detail || row;
+        return `<article class="mutation-rule">
+        <h5>${math(`${clusterTex(row.cluster)}\\longrightarrow ${clusterTex(row.target)}`)}</h5>
         <div class="mutation-equation math-scroll" tabindex="0" role="region" aria-label="Explicit exchange relation">${math(exchangeTex(rule.relation, indexSeparator), true)}</div>
         <details class="rule-details"><summary>Tube replacement and path data</summary>
           <div class="math-scroll">${math(`\\widehat T=${setTex(rule.A)},\\quad \\widehat T'=${setTex(rule.B)}`)}</div>
           <div class="math-scroll">${math(`i=\\phi_\\tau(\\widehat T)=${setTex(rule.i)},\\quad j=\\phi_{\\tau'}(\\widehat T')=${setTex(rule.j)}`)}</div>
-          <div class="math-scroll">${math(`\\widehat p=${setTex(rule.internalPath)},\\quad \\widehat T\\cap\\widehat T'=${setTex(rule.intersection)}`)}</div>
+          ${rule.paths ? pathSumDetails(rule, indexSeparator) : `<div class="math-scroll">${math(`\\widehat p=${setTex(rule.internalPath)},\\quad \\widehat T\\cap\\widehat T'=${setTex(rule.intersection)}`)}</div>
           <div class="math-scroll">${math(`\\widehat L_i=\\widehat T\\setminus(\\widehat T'\\cup\\{i\\})=${setTex(rule.exclusiveT)}`)}</div>
           <div class="math-scroll">${math(`\\widehat L_j=\\widehat T'\\setminus(\\widehat T\\cup\\{j\\})=${setTex(rule.exclusiveTPrime)}`)}</div>
-          <div class="math-scroll">${math(`\\widehat J=(\\widehat T\\cap\\widehat T')\\setminus\\widehat p=${setTex(rule.offPath)}`)}</div>
-        </details></article>`).join("") || '<p class="muted">No matching mutations.</p>';
+          <div class="math-scroll">${math(`\\widehat J=(\\widehat T\\cap\\widehat T')\\setminus\\widehat p=${setTex(rule.offPath)}`)}</div>`}
+        </details></article>`;}).join("") || '<p class="muted">No matching mutations.</p>';
       count.textContent = `${visible.length} of ${filtered.length} matching rows`;
       more.hidden = visible.length >= filtered.length;
       typeset(body);
     };
     input.addEventListener("input", () => { limit = 60; render(); });
     more.addEventListener("click", () => { limit += 60; render(); });
+    const searchCache = new WeakMap();
+    function searchableRule(rule) {
+      if (!searchCache.has(rule)) searchCache.set(rule, `${rule.A} ${rule.B} ${rule.relation} ${setTex(rule.A)} ${setTex(rule.B)} ${exchangeTex(rule.relation,indexSeparator)}`.toLowerCase());
+      return searchCache.get(rule);
+    }
     render();
   }
 
-  function clusterTableMarkup(example) {
-    const rows = example.clusters.map((cluster) => `<tr><td>${math(clusterTex(cluster.index))}</td><td class="cluster-label">${math(setTex(cluster.label))}</td></tr>`).join("");
-    return `<div class="cluster-table-wrap"><table><thead><tr><th>cluster</th><th>mutable tubes</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  function pathSumDetails(rule, separator) {
+    const terms = rule.paths.map(p=>exchangeTex(p.contribution,separator));
+    const paths = rule.paths.map((p,k)=>`<div class="math-scroll">${math(`${p.vertices.map(setTex).join("\\to ")}\\,:\\quad ${terms[k]}`)}</div>`);
+    return `<div class="math-scroll">${math(`R=${setTex(rule.R)},\\quad \\widehat T\\cap\\widehat T'=${setTex(rule.intersection)}`)}</div>${paths.join("")}<div class="math-scroll">${math(`P_R^{i,j}=P_R^{j,i}=${terms.join("+")}`)}</div>`;
+  }
+
+  function drawSkeleton(canvas, poly) {
+    const ctx = canvas.getContext("2d");
+    ctx.scale(canvas.width / (poly.width + 24), canvas.height / (poly.height + 24));
+    ctx.translate(12, 12);
+    ctx.strokeStyle = "rgba(53,91,81,.12)";
+    ctx.lineWidth = .35;
+    ctx.fillStyle = "#355b51";
+    let edge = 0, vertex = 0;
+    function paintBatch() {
+      if (!canvas.isConnected) return;
+      if (edge < poly.edges.length) {
+        const end = Math.min(edge + 4000, poly.edges.length);
+        ctx.beginPath();
+        for (; edge < end; edge++) {
+          const [i,j] = poly.edges[edge];
+          const a = poly.points[i-1], b = poly.points[j-1];
+          ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+        }
+        ctx.stroke();
+      } else {
+        const end = Math.min(vertex + 4000, poly.points.length);
+        for (; vertex < end; vertex++) {
+          const p = poly.points[vertex];
+          ctx.fillRect(p.x-.65, p.y-.65, 1.3, 1.3);
+        }
+      }
+      if (vertex < poly.points.length) requestAnimationFrame(paintBatch);
+    }
+    paintBatch();
+  }
+
+  function showClusterTable(example, content) {
+    content.innerHTML='<div class="cluster-table-wrap"><table><thead><tr><th>cluster</th><th>mutable tubes</th></tr></thead></table></div><div class="table-foot"><button type="button">Show more clusters</button></div>';
+    const table=content.querySelector("table"), more=content.querySelector("button");
+    let next=0;
+    function append() {
+      const batch=example.clusters.slice(next,next+(example.id==="custom"?60:example.clusterCount));
+      const body=table.createTBody();
+      body.innerHTML=batch.map(cluster=>`<tr><td>${math(clusterTex(cluster.index))}</td><td class="cluster-label">${math(setTex(cluster.label))}</td></tr>`).join("");
+      next+=batch.length;more.parentElement.hidden=next>=example.clusterCount;
+      typeset(body);
+    }
+    more.addEventListener("click",append);append();
   }
 
   init();

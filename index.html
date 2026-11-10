@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
   <script defer src="data.js"></script>
+  <script defer src="custom-graph.js"></script>
+  <script defer src="graph-editor.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -83,7 +85,20 @@
         <div><p class="eyebrow">02 / Concrete graphs</p><h2>Three selected examples</h2></div>
         <p class="section-aside">Each example shows the physical graph \(G\), its extended graph \(\widetilde G\), and its double extended graph \(\widehat G\). Freezing the root and all XY singlets gives the algebra \(\mathcal A_{\widehat G}^{\mathcal F}\) with frozen variables \(\mathcal F=\{\widehat O_{\widehat G}\}\cup\{\widehat O_v:v\in V_{\widetilde G}\}\). Its cluster polytope is the face \(\mathcal P_G\) of \(\operatorname{Asso}(\widehat G)\).</p>
       </div>
-      <div id="example-tabs" class="example-tabs" role="tablist" aria-label="Examples"></div>
+      <div id="example-tabs" class="example-tabs" role="group" aria-label="Choose another example"></div>
+      <section id="graph-editor" class="graph-editor" aria-label="Draw your own graph" hidden>
+        <div class="drawing-heading"><h3 tabindex="-1">Draw the physical graph \(G\)</h3><span class="drawing-count"></span></div>
+        <p id="drawing-help">Click empty space to add a vertex. Select two vertices to join them. Select the same pair again to add another edge. Drag a vertex to move it.</p>
+        <svg class="drawing-board" viewBox="0 0 560 232" role="group" aria-label="Graph drawing area" aria-describedby="drawing-help"></svg>
+        <div class="drawing-tools">
+          <button type="button" class="tab" data-action="add">Add vertex</button>
+          <button type="button" class="tab" data-action="erase" aria-pressed="false">Erase</button>
+          <button type="button" class="tab" data-action="clear">Clear</button>
+          <button type="button" class="tab generate-button" data-action="generate">Generate</button>
+          <button type="button" class="tab" data-action="cancel" hidden>Cancel</button>
+        </div>
+        <p class="drawing-status" role="status" aria-live="polite"></p>
+      </section>
       <div id="example-panel" class="example-panel"></div>
     </section>
 

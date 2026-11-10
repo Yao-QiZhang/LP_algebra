@@ -176,3 +176,27 @@ td { padding: 11px 13px; border-top: 1px solid var(--line); vertical-align: top;
   .site-footer .shell { display: block; }
   .site-footer .shell span { display: block; margin: 5px 0; }
 }
+
+.graph-editor { padding: 22px; margin: 0 0 28px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.drawing-heading, .drawing-tools { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.drawing-heading { justify-content: space-between; }
+.drawing-heading h3 { margin: 0; font-size: 20px; }
+.drawing-count, .drawing-status, #drawing-help { font-size: 13px; color: var(--muted); }
+#drawing-help { margin: 6px 0 14px; }
+.drawing-board { width: 100%; height: clamp(205px, 24vw, 310px); display: block; background: radial-gradient(#d8e0dc 1px, transparent 1px) #f7faf7; background-size: 18px 18px; border-radius: 11px; border: 1px solid var(--line); touch-action: none; user-select: none; cursor: crosshair; }
+.drawing-board .board-hint { fill: var(--muted); font-family: inherit; font-size: 13px; pointer-events: none; }
+.sketch-hit { stroke: transparent; stroke-width: 13; }
+.sketch-edge { stroke: #83988e; stroke-width: 1.8; }
+.sketch-target { fill: transparent; }
+.sketch-dot { fill: black; }
+.sketch-vertex { cursor: grab; }
+.sketch-vertex text { font: 13px Georgia, serif; }
+.sketch-vertex.selected .sketch-target, .sketch-vertex:focus-visible .sketch-target { fill: #bfd8cc; }
+.drawing-board.erasing g:hover .sketch-edge { stroke: #a4453d; }
+.drawing-board.erasing .sketch-vertex:hover .sketch-target { fill: #efceca; }
+.drawing-tools { margin-top: 14px; }
+.drawing-tools .generate-button { margin-left: auto; background: var(--green-dark); color: white; border-color: var(--green-dark); }
+.drawing-tools button:disabled { opacity: .45; cursor: default; }
+.drawing-tools [aria-pressed=true] { background: var(--mint); }
+.drawing-status { margin: 10px 0 0; }
+.drawing-status:empty { display: none; }

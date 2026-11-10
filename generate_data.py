@@ -339,7 +339,7 @@ def term_tex(coefficient, factors, label_map, order, edges):
     return r"\frac{" + top + "}{" + r"\,".join(denominator) + "}" if denominator else top
 
 
-def polytope_layout(clusters, mutation_edges, dimension):
+def polytope_layout(clusters, mutation_edges):
     n = len(clusters)
     if n == 2:
         points = [(16, 70), (284, 70)]
@@ -367,7 +367,7 @@ def polytope_layout(clusters, mutation_edges, dimension):
                       [9, 14], [10, 11], [10, 12], [11, 14], [12, 13],
                       [13, 14]]
         return {"width": 370, "height": 340, "points3d": points3d,
-                "edges": demo_edges, "caption": "3D graph-associahedral face"}
+                "edges": demo_edges}
     else:
         # Concentric rings give a stable overview for the five-dimensional
         # selected face without pretending it is a literal planar polytope.
@@ -384,8 +384,7 @@ def polytope_layout(clusters, mutation_edges, dimension):
                            round(center[1] + radius * math.sin(angle), 2)))
     return {"width": 370, "height": 340 if n != 2 else 140,
             "points": [{"id": i + 1, "x": x, "y": y} for i, (x, y) in enumerate(points)],
-            "edges": [[a + 1, b + 1] for a, b in mutation_edges],
-            "caption": "mutation 1-skeleton of the selected face" if dimension > 3 else "graph-associahedral face"}
+            "edges": [[a + 1, b + 1] for a, b in mutation_edges]}
 
 
 def graph_payload(n, kind, title, description):
@@ -484,7 +483,7 @@ def graph_payload(n, kind, title, description):
         },
         "clusters": clusters_json,
         "mutationRules": rules,
-        "polytope": polytope_layout(clusters, mutation_edges, d),
+        "polytope": polytope_layout(clusters, mutation_edges),
     }
 
 

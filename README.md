@@ -21,6 +21,22 @@ server. The page has no build step and uses MathJax 3.2.2 from its CDN for
 formulas, cluster labels, and the explicit mutation relations. An internet
 connection is needed to load MathJax.
 
+## Draw your own graph
+
+Select **Draw your own graph**, click to place vertices, and select pairs of
+vertices to join them. To add parallel edges, select the same pair repeatedly.
+**Generate** accepts connected undirected graphs without self-loops. Each
+physical edge has its own Y vertex and two auxiliary vertices, including
+when several edges share their endpoints. The root and XY singlets are frozen. Starting with the seed
+obtained by activating XY vertices first, the browser enumerates clusters by
+mutation and evaluates each exchange using all admissible simple paths.
+
+The calculation runs in a cancellable Web Worker on the visitor’s device.
+The completed orbit supplies the face counts, mutation graph, cluster table,
+and searchable exchange relations. Larger graphs can require substantial
+time and memory. To compare the generator against the three presets and an
+independent face enumeration, run `node check_custom.cjs`.
+
 ## Regenerating the data
 
 To regenerate the browser dataset using Python’s standard library, run
