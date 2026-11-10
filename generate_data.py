@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Generate the static data used by the LP-algebra explainer.
 
-The definitions mirror archive/20261003_legacy_anc/anc/LP_algebra.m: connected tubes, u/b
-compatibility, ordinary lifts, the frozen old singletons plus the full tube,
-and the vertex-order mutation rule.  Keeping this as a small, dependency-free
-script makes the web page reproducible without a Wolfram runtime.
+The examples use maximal tubings and their lifts, with the XY singlets and
+root frozen. Exchanges are computed from the graph LP path-sum identity.
 """
 
 from __future__ import annotations
@@ -113,16 +111,15 @@ def maximal_tubings(vertices, edges, mode):
 
 
 def make_extended(n, kind):
+    physical = list(range(1, n + 1))
     if kind == "chain":
-        physical = list(range(1, n + 1))
         physical_edges = [edge_key(i, i + 1) for i in range(1, n)]
     else:
-        physical = list(range(1, n + 1))
         physical_edges = [edge_key(1, i) for i in range(2, n + 1)]
     gamma_vertices = list(physical)
     gamma_edges = []
     for i, (a, b) in enumerate(physical_edges, start=1):
-        y = n + i if kind == "star" else n + i
+        y = n + i
         gamma_vertices.append(y)
         gamma_edges.extend([edge_key(a, y), edge_key(y, b)])
     return physical, physical_edges, gamma_vertices, gamma_edges
@@ -178,7 +175,6 @@ def component_containing(vertices, edges, target):
 def ordinary_label_map(vertices, edges, kind):
     """Labels follow the manuscript's numbering conventions."""
     if kind == "chain":
-        ordered = list(vertices)
         # The graph is a path; recover its endpoint-to-endpoint order.
         deg = {v: sum(v in e for e in edges) for v in vertices}
         start = min(v for v in vertices if deg[v] == 1)
@@ -242,10 +238,6 @@ def tubing_label(tubing, frozen, label_map, order, edges):
     frozen = set(frozen)
     mutable = [t for t in tubing if t not in frozen]
     return "{" + ", ".join(tube_label(t, label_map, order, edges) for t in mutable) + "}"
-
-
-def induced_connected_subsets(vertices, edges):
-    return all_tubes(vertices, edges)
 
 
 def mutation_data(cluster, mutable_tube, vertices, edges):
@@ -352,9 +344,7 @@ def polytope_layout(clusters, mutation_edges, dimension):
     if n == 2:
         points = [(16, 70), (284, 70)]
     elif n == 14:
-        # Coordinates and edges copied from the Graphics3DBox stored in
-        # anc/demo.nb (the notebook's ClusterPolytope[hat3, cl3, fr3]
-        # output).  The browser applies a fixed isometric projection.
+        # Saved Mathematica Graphics3D coordinates and edges of the three-site chain.
         points3d = [
             [0.6792879861757295, 0.36262956213544395, 1.666140474336824],
             [1.2899528074613715, 0., 1.0233549445405354],
@@ -377,8 +367,7 @@ def polytope_layout(clusters, mutation_edges, dimension):
                       [9, 14], [10, 11], [10, 12], [11, 14], [12, 13],
                       [13, 14]]
         return {"width": 370, "height": 340, "points3d": points3d,
-                "edges": demo_edges, "caption": "3D graph-associahedral face from anc/demo.nb",
-                "source": "anc/demo.nb"}
+                "edges": demo_edges, "caption": "3D graph-associahedral face"}
     else:
         # Concentric rings give a stable overview for the five-dimensional
         # selected face without pretending it is a literal planar polytope.
@@ -404,9 +393,9 @@ def graph_payload(n, kind, title, description):
     hat_vertices, hat_edges, aux_by_edge = make_double(gamma_vertices, gamma_edges)
     gamma_tubings = maximal_tubings(gamma_vertices, gamma_edges, "b")
     clusters = sorted({lift_tubing(t, gamma_edges, aux_by_edge) for t in gamma_tubings}, key=lambda c: tuple((len(t), t) for t in c))
-    gamma_label, gamma_order = labels_for_graph(gamma_vertices, gamma_edges, kind)
+    gamma_label, _ = labels_for_graph(gamma_vertices, gamma_edges, kind)
     hat_label, hat_order = labels_for_graph(hat_vertices, hat_edges, kind, aux_by_edge)
-    physical_label, physical_order = labels_for_graph(physical, physical_edges, kind)
+    physical_label, _ = labels_for_graph(physical, physical_edges, kind)
     frozen = tuple(sorted([key_set([v]) for v in gamma_vertices] + [key_set(hat_vertices)], key=lambda t: (len(t), t)))
     mutable_by_cluster = [[t for t in c if t not in frozen] for c in clusters]
     mutable_tubes = sorted({t for c in mutable_by_cluster for t in c}, key=lambda t: (len(t), t))
@@ -452,8 +441,6 @@ def graph_payload(n, kind, title, description):
                     {"tube": tube_label(tube, hat_label, hat_order, hat_edges), "power": power}
                     for tube, power in factors]} for c, factors in terms],
                 "relation": lhs + "=" + "+".join(rhs),
-                "displayRelation": r"\begin{aligned}&" + lhs + r"\\&\quad=" +
-                    r"\\&\qquad+".join(rhs) + r"\end{aligned}",
             })
     mutation_edges = sorted(mutation_edges)
     # Count the face f-vector from compatible subsets of mutable tubes.
@@ -503,8 +490,6 @@ def graph_payload(n, kind, title, description):
 
 def main():
     payload = {
-        "generatedFrom": "LP algebra/website/archive/20261003_legacy_anc/anc/LP_algebra.m",
-        "generalFormula": r"O_{R\oplus i}O_{R\oplus j}=\frac{O_{R\cup\{i,j\}}O_R+P_R^{i,j}P_R^{j,i}}{O_{R\ominus i}O_{R\ominus j}}",
         "examples": [
             graph_payload(2, "chain", "Two-site chain", "The selected face is an interval: one mutable tube and two clusters."),
             graph_payload(3, "chain", "Three-site chain", r"The selected face is the three-dimensional \(A_3\) associahedron with fourteen clusters."),
