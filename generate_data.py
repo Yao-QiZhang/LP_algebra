@@ -323,7 +323,7 @@ def exchange_terms(m, vertices, edges):
 
 def energy_tex(tube, label_map, order, edges):
     label = tube_label(tube, label_map, order, edges)
-    return r"\widehat O_{" + label[1:-1] + "}"
+    return "O_{" + label[1:-1] + "}"
 
 
 def term_tex(coefficient, factors, label_map, order, edges):

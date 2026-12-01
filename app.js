@@ -18,11 +18,11 @@
     a ? `b_{${edgeIndex(a, b)}}` : `\\${token}`);
   const clusterTex = (index) => `\\chi_{\\tau_{${index}}}`;
   const tubeVariableTex = (vertices, separator) =>
-    `\\widehat O_{${setTex(vertices).split(", ").join(separator)}}`;
+    `O_{${setTex(vertices).split(", ").join(separator)}}`;
 
   function exchangeTex(relation, separator) {
-    // Format only the O subscripts. The generated data use comma-separated vertex lists.
-    return relation.replace(/\\widehat O_\{((?:b_\{\d+,\d+\}|[^{}])+)\}/g,
+    // Normalize older hatted variables and format their comma-separated vertex lists.
+    return relation.replace(/(?:O|\\widehat\s*(?:O|\{O\}))_\{((?:b_\{\d+,\d+\}|[^{}])+)\}/g,
       (_, vertices) => tubeVariableTex(vertices, separator));
   }
 

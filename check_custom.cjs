@@ -17,7 +17,7 @@ const clusterKey = tubes=>tubes.map(key).sort().join("|");
 function polynomial(tex) {
   return tex.split("+").map(term=>{
     const factors=[];
-    const remainder=term.replace(/\\widehat O_\{((?:b_\{\d+,\d+\}|[^{}])+)\}(?:\^\{(\d+)\})?/g,(_,seq,p)=>{
+    const remainder=term.replace(/O_\{((?:b_\{\d+,\d+\}|[^{}])+)\}(?:\^\{(\d+)\})?/g,(_,seq,p)=>{
       for(let k=0;k<Number(p||1);k++)factors.push(key(seq));
       return "";
     }).replaceAll("\\,","");

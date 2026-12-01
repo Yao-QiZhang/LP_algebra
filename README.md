@@ -8,10 +8,10 @@ the mutation data for the two-site chain, three-site chain, and four-site star.
 The title and notation follow *Laurent Phenomenon Algebras for Cosmology: Tree Graphs*. The Mathematica package and example notebook are intended for the paper’s arXiv ancillary files.
 The physical graph is `G`, its extended graph is `\widetilde G`, and its double
 extended graph is `\widehat G`. General LP variables are `O_T`. Tubes on the
-double extended graph carry variables `\widehat O_{\widehat T}`. The vertex
+double extended graph carry variables `O_{\widehat T}`. The vertex
 associated with a tube is written `\phi_\tau(T)`, and `\operatorname{Conn}(S)`
 denotes the set of connected components of `S`. The examples use compact
-subscripts such as `\widehat O_{1b_{12}2}` and show the common off-path factor squared.
+subscripts such as `O_{1b_{12}2}` and show the common off-path factor squared.
 The general path-sum formula remains available for graphs with cycles.
 
 ## Local preview

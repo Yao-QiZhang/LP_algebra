@@ -165,7 +165,7 @@ function generateGraphExample(input, progress = () => {}) {
     return tubeIds.get(mask);
   }
   const label = mask => tubes[tube(mask)].label;
-  const energy = mask => "\\widehat O_{" + label(mask).slice(1,-1) + "}";
+  const energy = mask => "O_{" + label(mask).slice(1,-1) + "}";
   const frozenMasks = [...new Set([...bits.slice(0, extended.nodes.length), all])];
   const frozen = new Set(frozenMasks.map(tube));
   let active = 0n;

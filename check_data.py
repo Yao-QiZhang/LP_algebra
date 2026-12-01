@@ -104,7 +104,7 @@ def check_example(example):
             assert vertices(rule["exclusiveT"]) == A - B - {rule["i"]}
             assert vertices(rule["exclusiveTPrime"]) == B - A - {rule["j"]}
             assert vertices(rule["offPath"]) == (A & B) - path
-            assert r"\widehat O_" in rule["relation"] and "E_" not in rule["relation"]
+            assert rule["relation"].startswith("O_{") and "E_" not in rule["relation"]
             source, target = clusters[rule["cluster"]], clusters[rule["target"]]
             assert source - target == {A} and target - source == {B}
             assert all(f["power"] > 0 for t in rule["rhs"] for f in t["factors"])
