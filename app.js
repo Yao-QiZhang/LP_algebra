@@ -109,7 +109,7 @@
       if (!clusterDetails.open || clusterDetails.dataset.initialized) return;
       clusterDetails.dataset.initialized = "true";
       const content = clusterDetails.querySelector(".cluster-table-content");
-      showClusterTable(example, content);
+      showClusterTable(example.clusters, content);
     });
     typeset(panel);
   }
@@ -327,18 +327,28 @@
     paintBatch();
   }
 
-  function showClusterTable(example, content) {
-    content.innerHTML='<div class="cluster-table-wrap"><table><thead><tr><th>cluster</th><th>mutable tubes</th></tr></thead></table></div><div class="table-foot"><button type="button">Show more clusters</button></div>';
-    const table=content.querySelector("table"), more=content.querySelector("button");
-    let next=0;
+  function showClusterTable(clusters, content) {
+    content.innerHTML = `<div class="cluster-table-wrap"><table><thead><tr><th>cluster</th><th>mutable tubes</th></tr></thead></table></div>
+      <div class="table-foot"><span role="status"></span><button type="button" hidden>Show more clusters</button></div>`;
+    const table = content.querySelector("table");
+    const count = content.querySelector('[role="status"]');
+    const more = content.querySelector("button");
+    let shown = 0;
+
     function append() {
-      const batch=example.clusters.slice(next,next+(example.id==="custom"?60:example.clusterCount));
-      const body=table.createTBody();
-      body.innerHTML=batch.map(cluster=>`<tr><td>${math(clusterTex(cluster.index))}</td><td class="cluster-label">${math(setTex(cluster.label))}</td></tr>`).join("");
-      next+=batch.length;more.parentElement.hidden=next>=example.clusterCount;
+      const batch = clusters.slice(shown, shown + 60);
+      const body = table.createTBody();
+      body.innerHTML = batch.map(cluster =>
+        `<tr><td>${math(clusterTex(cluster.index))}</td><td class="cluster-label">${math(setTex(cluster.label))}</td></tr>`
+      ).join("");
+      shown += batch.length;
+      count.textContent = `${shown} of ${plural(clusters.length, "cluster")}`;
+      more.hidden = shown === clusters.length;
       typeset(body);
     }
-    more.addEventListener("click",append);append();
+
+    more.addEventListener("click", append);
+    append();
   }
 
   init();

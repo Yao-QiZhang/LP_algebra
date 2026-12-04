@@ -5,6 +5,9 @@ shows the general path-sum exchange identity, the physical/extended/double
 extended graphs, the selected graph-associahedral faces, their f-vectors, and
 the mutation data for the two-site chain, three-site chain, and four-site star.
 
+For offline use, download the ZIP, extract it, and open `index.html` in a browser.
+The archive includes the formula fonts and a short guide. [Download the offline explorer](./Graph-LP-Explorer.zip?raw=true)
+
 The title and notation follow *Laurent Phenomenon Algebras for Cosmology: Tree Graphs*. The Mathematica package and example notebook are intended for the paper’s arXiv ancillary files.
 The physical graph is `G`, its extended graph is `\widetilde G`, and its double
 extended graph is `\widehat G`. General LP variables are `O_T`. Tubes on the
@@ -58,8 +61,9 @@ including reverse directions. Each relation is generated from the general
 path-sum identity: disconnected sets become products of connected-component
 variables, common factors are cancelled, and repeated factors are shown as
 powers. Frozen variables are retained. The star panel initially shows 60
-relations; **Show more** makes every remaining relation accessible. Cluster
-labels and the polytopes remain collapsed until selected.
+relations. **Show more** loads further relations. Cluster labels and the
+polytopes remain collapsed until selected. The cluster table starts with up to
+60 rows. **Show more clusters** appends up to 60 more.
 
 Check the generated data with:
 
