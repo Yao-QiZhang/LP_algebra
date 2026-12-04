@@ -4,9 +4,7 @@ Interactive companion to *Laurent Phenomenon Algebras for Cosmology: Tree Graphs
 
 ## Open the explorer
 
-[Download the offline explorer](./Graph-LP-Explorer.zip?raw=true)
-
-Extract the ZIP and open `index.html` in a desktop browser. If you received it by email or through a shared drive, download it first and open the extracted file in your browser. The HTML includes the example data, formula fonts, and graph editor. It works offline and requires no installation.
+On GitHub, open `index.html` and use the download button. Open the saved file in a desktop browser. The example data, formula fonts, and graph editor are all included, so the page works offline. [View index.html](./index.html)
 
 ## Explore the examples
 
