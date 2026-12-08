@@ -1,27 +1,28 @@
 # Graph LP explorer
 
-Interactive companion to *Laurent Phenomenon Algebras for Cosmology: Tree Graphs*.
+Interactive companion to *Laurent Phenomenon Algebras for Cosmology*.
 
 ## Open the explorer
 
-On GitHub, open `index.html` and use the download button. Open the saved file in a desktop browser. The example data, formula fonts, and graph editor are all included, so the page works offline. [View index.html](./index.html)
+Download the HTML and open the saved file in a browser. On GitHub, open the file and choose **Download raw file**. The standalone edition includes the example data, editor, MathJax 3.2.2, and its TeX fonts and licence notices. It works offline. [Open the explorer](./index.html)
 
 ## Explore the examples
 
-Select **Explore examples** to start with the two-site chain. Use the buttons above the graph to switch examples. Each example shows the physical graph, its extended and double extended graphs, and the face obtained by freezing the root and all XY singlets.
+**Explore examples** starts with the two-site chain. The buttons above the diagrams switch between four examples. For each physical graph, compare the original graph with its two successive edge subdivisions. Solid dots mark physical sites, crosses mark propagators, and open circles mark the auxiliary vertices.
 
-| Physical graph | Clusters | Directed mutations |
-| --- | ---: | ---: |
-| Two-site chain | 2 | 2 |
-| Three-site chain | 14 | 42 |
-| Four-site star | 222 | 1,110 |
+| Physical graph | Face dimension | Clusters | Directed mutations |
+| --- | ---: | ---: | ---: |
+| Two-site chain | 1 | 2 | 2 |
+| Three-site chain | 3 | 14 | 42 |
+| Four-site star | 5 | 222 | 1,110 |
+| Two-site bubble | 3 | 20 | 60 |
 
-**Graph associahedron** shows the vertices and edges of the selected face. **Mutation rules** lists each exchange in both directions. Enter a cluster label such as `C1` or a tube label in the filter to find a relation. **Cluster labels** lists the mutable tubes in each cluster. For longer tables, **Show more clusters** appends up to 60 rows per click. Frozen tubes are listed under **Initial seed**.
+**Initial seed** lists the frozen root and XY singlets. **Graph associahedron** shows the edges and vertices of the face selected by these singlets. **Cluster labels** lists the mutable tubes in each cluster. **Show more clusters** adds up to 60 rows per click.
+
+**Mutation rules** lists each flip in both directions. Filter by cluster (for example, `C1`) or by tube, then expand a row to see the exchanged tubes and paths.
+
+In **2-site bubble**, the two parallel propagators are labelled separately. The extended graph is a four-cycle and so is its line graph. Their graph associahedron is the three-dimensional cyclohedron shown at the top of the page. Expand a mutation to see the one admissible path for an acyclic union or both paths when the union closes the cycle.
 
 ## Draw a graph
 
-Choose **Draw your own graph**. Click empty space to add vertices, then click two distinct vertices to join them. Select the same pair again to add a parallel edge. **Generate** computes the clusters and exchanges for the connected graph you drew. Use **Cancel** to stop a long calculation.
-
-For a quick check, draw two vertices and join them twice. The resulting graph has 20 clusters and 60 directed mutations.
-
-MathJax 3.2.2 and its TeX fonts are included in `index.html`, together with their licence notices.
+Choose **Draw your own graph**. Click empty space to add a vertex, then click two distinct vertices to join them. Join the same pair again to add a parallel propagator. **Generate** enumerates clusters and exchanges on your device. **Cancel** interrupts a long calculation. Drawing two vertices and joining them twice reproduces the bubble preset.
