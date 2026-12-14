@@ -6,6 +6,14 @@ Interactive companion to *Laurent Phenomenon Algebras for Cosmology*.
 
 Download the HTML and open the saved file in a browser. On GitHub, open the file and choose **Download raw file**. The standalone edition includes the example data, editor, MathJax 3.2.2, and its TeX fonts and licence notices. It works offline. [Open the explorer](./index.html)
 
+## General LP algebra
+
+Open **[General LP algebra](./index.html#general-lp)** in the top navigation. The page starts with the seed from [Example 2.5](https://arxiv.org/pdf/1206.2611v3#page=5) of Lam and Pylyavskyy. Click **Mutate c** to reproduce [Example 2.10](https://arxiv.org/pdf/1206.2611v3#page=6). **Mutation details** expands the substitution, cancellation and normalization. Click an earlier step to revisit it or try a different direction.
+
+Enter one variable and its exchange polynomial per row, then click **Apply seed**. Use integer coefficients, parentheses, `+`, `-`, `*` and `^`. Additional symbols such as `A_1` are polynomial parameters. The calculator assumes irreducible input and checks common errors. Large expansions have a computation limit.
+
+Use a lock to freeze or unfreeze a variable. A frozen row with its polynomial keeps the full seed for normalization. A frozen row with an empty polynomial defines an invertible coefficient. To follow [Example 3.6](https://arxiv.org/pdf/1206.2611v3#page=11), enter `b+1`, `a+c`, `b+1` for **a**, **b**, **c**, freeze **c** and apply. Mutate **a → b → d → e → f** to return to the starting cluster.
+
 ## Explore the examples
 
 **Explore examples** starts with the two-site chain. The buttons above the diagrams switch between four examples. For each physical graph, compare the original graph with its two successive edge subdivisions. Solid dots mark physical sites, crosses mark propagators, and open circles mark the auxiliary vertices.
